@@ -1,0 +1,416 @@
+/* FAANMG LeetCode questions page. Builds on main.css variables and .btn classes. */
+
+.fq-hero h2 {
+  margin: 0 0 0.35rem;
+}
+
+.fq-hero p {
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Progress */
+.fq-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.8rem;
+  box-shadow: var(--shadow);
+}
+
+.fq-progress-bar {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+
+.fq-progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--success-color);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.fq-progress-text {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: 0.5rem;
+}
+
+.fq-progress-text strong {
+  color: var(--text-primary);
+}
+
+.fq-progress-counts {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.fq-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  white-space: nowrap;
+}
+
+/* Filters */
+.fq-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.fq-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.fq-filter-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  min-width: 5.5rem;
+}
+
+.fq-filters .btn {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.fq-filters .btn.active {
+  font-weight: 700;
+}
+
+.fq-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.fq-search {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.fq-select {
+  width: auto;
+  min-width: 10rem;
+  cursor: pointer;
+}
+
+.fq-reset {
+  font-size: 0.8rem;
+}
+
+/* Table */
+.fq-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0.5rem 0;
+}
+
+.fq-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 0.8rem;
+  background: var(--bg-primary);
+  box-shadow: var(--shadow);
+}
+
+.fq-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.fq-table th,
+.fq-table td {
+  padding: 0.7rem 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.fq-table th {
+  background: var(--bg-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.fq-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.fq-table tbody tr:hover {
+  background: var(--bg-secondary);
+}
+
+.fq-table tr.is-solved td {
+  opacity: 0.6;
+}
+
+.fq-table tr.is-solved td.fq-title a {
+  text-decoration: line-through;
+}
+
+.fq-col-tick,
+.fq-col-num {
+  width: 3rem;
+  text-align: center;
+}
+
+.fq-col-diff {
+  width: 6.5rem;
+}
+
+.fq-num {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tick box: a checkbox drawn as a tick */
+.fq-tick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  cursor: pointer;
+}
+
+.fq-tick input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0;
+  border: 2px solid var(--border-color);
+  border-radius: 0.35rem;
+  background: var(--bg-primary);
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  transition: all 0.2s;
+}
+
+.fq-tick input:hover {
+  border-color: var(--accent-color);
+}
+
+.fq-tick input:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.fq-tick input::before {
+  content: '';
+  width: 0.35rem;
+  height: 0.65rem;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.15s ease;
+  margin-top: -0.15rem;
+}
+
+.fq-tick input:checked {
+  background: var(--success-color);
+  border-color: var(--success-color);
+}
+
+.fq-tick input:checked::before {
+  transform: rotate(45deg) scale(1);
+}
+
+.fq-title a {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fq-title a:hover {
+  color: var(--accent-color);
+  text-decoration: underline;
+}
+
+.fq-title .fq-ext {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  margin-left: 0.25rem;
+}
+
+/* Difficulty */
+.fq-diff {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.fq-diff-easy {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.fq-diff-medium {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.fq-diff-hard {
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+html.dark-mode .fq-diff-easy {
+  color: #34d399;
+}
+
+html.dark-mode .fq-diff-medium {
+  color: #fbbf24;
+}
+
+html.dark-mode .fq-diff-hard {
+  color: #f87171;
+}
+
+/* Company tags (MNC tags) */
+.fq-companies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.fq-co {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.18rem 0.5rem;
+  border-radius: 0.35rem;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.fq-co-Meta { color: #1d4ed8; }
+.fq-co-Amazon { color: #b45309; }
+.fq-co-Apple { color: #475569; }
+.fq-co-Netflix { color: #b91c1c; }
+.fq-co-Microsoft { color: #0369a1; }
+.fq-co-Google { color: #15803d; }
+.fq-co-LinkedIn { color: #0a66c2; }
+.fq-co-Intuit { color: #365314; }
+.fq-co-Uber { color: #111827; }
+.fq-co-Airbnb { color: #e11d48; }
+.fq-co-Adobe { color: #b91c1c; }
+.fq-co-Salesforce { color: #0284c7; }
+.fq-co-Oracle { color: #c2410c; }
+.fq-co-PayPal { color: #1e40af; }
+.fq-co-Bloomberg { color: #374151; }
+.fq-co-Atlassian { color: #1d4ed8; }
+.fq-co-Snap { color: #ca8a04; }
+
+html.dark-mode .fq-co-Meta { color: #93c5fd; }
+html.dark-mode .fq-co-Amazon { color: #fcd34d; }
+html.dark-mode .fq-co-Apple { color: #cbd5e1; }
+html.dark-mode .fq-co-Netflix { color: #fca5a5; }
+html.dark-mode .fq-co-Microsoft { color: #7dd3fc; }
+html.dark-mode .fq-co-Google { color: #86efac; }
+html.dark-mode .fq-co-LinkedIn { color: #7dd3fc; }
+html.dark-mode .fq-co-Intuit { color: #bef264; }
+html.dark-mode .fq-co-Uber { color: #e5e7eb; }
+html.dark-mode .fq-co-Airbnb { color: #fda4af; }
+html.dark-mode .fq-co-Adobe { color: #fca5a5; }
+html.dark-mode .fq-co-Salesforce { color: #7dd3fc; }
+html.dark-mode .fq-co-Oracle { color: #fdba74; }
+html.dark-mode .fq-co-PayPal { color: #93c5fd; }
+html.dark-mode .fq-co-Bloomberg { color: #d1d5db; }
+html.dark-mode .fq-co-Atlassian { color: #93c5fd; }
+html.dark-mode .fq-co-Snap { color: #fde047; }
+
+.fq-topics {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+/* Pagination */
+.fq-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.fq-pager .btn {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.8rem;
+  min-width: 2.4rem;
+  box-shadow: none;
+}
+
+.fq-pager .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.fq-pager .fq-ellipsis {
+  color: var(--text-secondary);
+  padding: 0 0.3rem;
+}
+
+.fq-empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* Narrow screens: hide the topics column so the table stays readable */
+@media (max-width: 800px) {
+  .fq-col-topics {
+    display: none;
+  }
+
+  .fq-progress {
+    grid-template-columns: 1fr;
+  }
+
+  .fq-progress-counts {
+    justify-content: flex-start;
+  }
+
+  .fq-filter-label {
+    min-width: 100%;
+  }
+}

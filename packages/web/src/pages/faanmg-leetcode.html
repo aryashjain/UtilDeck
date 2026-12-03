@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="400 LeetCode problems most asked by Meta, Amazon, Apple, Netflix, Microsoft and Google. Filter by difficulty, company and topic, tick off what you have solved, and page through the list.">
+  <meta name="keywords" content="UtilDeck, LeetCode, FAANMG, FAANG, Meta, Amazon, Apple, Netflix, Microsoft, Google, interview questions, company tags, coding interview, practice tracker">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://utildeck.bot747.workers.dev/pages/faanmg-leetcode.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="UtilDeck">
+  <meta property="og:title" content="FAANMG LeetCode Questions: 400 Most-Asked Problems | UtilDeck">
+  <meta property="og:description" content="400 LeetCode problems most asked by Meta, Amazon, Apple, Netflix, Microsoft, Google, LinkedIn, Intuit and other top companies, with company tags and a solved tracker.">
+  <meta property="og:url" content="https://utildeck.bot747.workers.dev/pages/faanmg-leetcode.html">
+  <meta property="og:image" content="https://utildeck.bot747.workers.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FAANMG LeetCode Questions: 400 Most-Asked Problems | UtilDeck">
+  <meta name="twitter:description" content="400 LeetCode problems most asked by Meta, Amazon, Apple, Netflix, Microsoft, Google, LinkedIn, Intuit and other top companies, with company tags and a solved tracker.">
+  <title>FAANMG LeetCode Questions: 400 Most-Asked Problems | UtilDeck</title>
+  <link rel="icon" type="image/png" href="../assets/light-icon64.png">
+  <link rel="apple-touch-icon" href="../assets/light-icon180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    // Apply the saved theme before the page is first drawn, so it never flashes light
+    (function () {
+      var saved = localStorage.getItem('toolkit_theme');
+      var dark = saved === 'dark' || (saved === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark-mode');
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles/main.css">
+  <link rel="stylesheet" href="../styles/faanmg.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1842686497509208"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <img class="brand-logo" src="../assets/light-icon64.png" alt="" width="36" height="36">
+        <div class="brand-text">
+          <h1>UtilDeck</h1>
+          <span class="brand-tagline">Your everyday toolkit</span>
+        </div>
+      </div>
+      <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode"></button>
+    </div>
+  </header>
+
+  <nav class="tool-nav" id="toolNav"></nav>
+
+  <main class="container">
+    <section class="editor-section">
+      <div class="fq-hero">
+        <h2>FAANMG LeetCode Questions</h2>
+        <p>400 problems most often asked by Meta, Amazon, Apple, Netflix, Microsoft, Google, LinkedIn, Intuit, Uber and 8 more companies. Tick off what you have solved; your progress is saved in this browser.</p>
+      </div>
+
+      <div class="fq-progress">
+        <div>
+          <div class="fq-progress-bar" aria-hidden="true"><div class="fq-progress-fill" id="progressFill"></div></div>
+          <div class="fq-progress-text"><strong id="solvedCount">0</strong> of <span id="totalCount">400</span> solved (<span id="solvedPct">0</span>%)</div>
+        </div>
+        <div class="fq-progress-counts" id="diffCounts"></div>
+      </div>
+
+      <div class="fq-filters">
+        <div class="fq-search-row">
+          <input id="searchInput" class="text-input fq-search" type="search" placeholder="Search by problem title or topic (e.g. graph, LRU, heap)" aria-label="Search questions">
+          <select id="sortSelect" class="text-input fq-select" aria-label="Sort questions">
+            <option value="rank">Most asked (default)</option>
+            <option value="freq">Highest frequency</option>
+            <option value="title">Title A–Z</option>
+            <option value="diff">Difficulty (easy first)</option>
+          </select>
+          <select id="pageSizeSelect" class="text-input fq-select" aria-label="Questions per page">
+            <option value="10">10 per page</option>
+            <option value="25" selected>25 per page</option>
+            <option value="50">50 per page</option>
+            <option value="100">100 per page</option>
+          </select>
+        </div>
+
+        <div class="fq-filter-row" role="group" aria-label="Filter by difficulty">
+          <span class="fq-filter-label">Difficulty</span>
+          <button class="btn btn-secondary active" data-filter="diff" data-value="ALL" aria-pressed="true">All</button>
+          <button class="btn btn-secondary" data-filter="diff" data-value="E" aria-pressed="false">Easy</button>
+          <button class="btn btn-secondary" data-filter="diff" data-value="M" aria-pressed="false">Medium</button>
+          <button class="btn btn-secondary" data-filter="diff" data-value="H" aria-pressed="false">Hard</button>
+        </div>
+
+        <div class="fq-filter-row" role="group" aria-label="Filter by company" id="companyFilters">
+          <span class="fq-filter-label">Company</span>
+        </div>
+
+        <div class="fq-filter-row" role="group" aria-label="Filter by status">
+          <span class="fq-filter-label">Status</span>
+          <button class="btn btn-secondary active" data-filter="status" data-value="ALL" aria-pressed="true">All</button>
+          <button class="btn btn-secondary" data-filter="status" data-value="TODO" aria-pressed="false">Unsolved</button>
+          <button class="btn btn-secondary" data-filter="status" data-value="SOLVED" aria-pressed="false">Solved</button>
+          <button class="btn btn-secondary fq-reset" id="clearFiltersBtn">Clear filters</button>
+          <button class="btn btn-secondary fq-reset" id="resetProgressBtn">Reset progress</button>
+        </div>
+      </div>
+
+      <div class="fq-meta">
+        <span id="resultSummary"></span>
+        <span>Click a problem title to open it on LeetCode</span>
+      </div>
+
+      <div class="fq-table-wrap">
+        <table class="fq-table">
+          <thead>
+            <tr>
+              <th class="fq-col-tick" scope="col"><span class="visually-hidden">Solved</span>✓</th>
+              <th class="fq-col-num" scope="col">#</th>
+              <th scope="col">Problem</th>
+              <th class="fq-col-diff" scope="col">Difficulty</th>
+              <th scope="col">Asked by</th>
+              <th class="fq-col-topics" scope="col">Topics</th>
+            </tr>
+          </thead>
+          <tbody id="questionRows"></tbody>
+        </table>
+        <div class="fq-empty" id="emptyState" hidden>No questions match these filters.</div>
+      </div>
+
+      <nav class="fq-pager" id="pager" aria-label="Pagination"></nav>
+    </section>
+
+    <section class="seo-guide" aria-labelledby="guide-faanmg">
+      <h2 id="guide-faanmg">About this list</h2>
+      <ol class="guide-steps">
+        <li>Pick a company, difficulty or topic to narrow the list, or search by title.</li>
+        <li>Tick a problem when you solve it. Ticks are saved in this browser, so they stay after you reload.</li>
+        <li>Open the problem on LeetCode from its title, and page through the list with the buttons at the bottom.</li>
+      </ol>
+      <div class="faq">
+        <div class="faq-item">
+          <h3>How were these 400 questions picked?</h3>
+          <p>The list is built from the company-wise LeetCode lists in the open-source repository liquidslr/leetcode-company-wise-problems, using the "All" file for 17 companies: Meta, Amazon, Apple, Netflix, Microsoft, Google, LinkedIn, Intuit, Uber, Airbnb, Adobe, Salesforce, Oracle, PayPal, Bloomberg, Atlassian and Snap. Every problem in the list is asked by at least six of these companies. Problems asked by more companies come first, and ties are broken by the total reported frequency.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What do the company tags mean?</h3>
+          <p>Each tag shows a company that has this problem in its reported interview list. Hover a tag to see that company's frequency score from the source data.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is my progress saved?</h3>
+          <p>Yes, your ticks are stored in your browser's local storage. They stay on this device and are not sent anywhere. Clearing your browser data, or using "Reset progress", removes them.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-made">Made with <span aria-label="love">❤️</span> by <strong>Aryash</strong></p>
+      <div class="footer-links">
+        <a href="https://x.com/Aaryash747" target="_blank" rel="noopener">@Aaryash747</a>
+        <a href="https://aryashjain.github.io/Portfolio/" target="_blank" rel="noopener">Portfolio</a>
+        <a href="https://buymeacoffee.com/aryashenun" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+        <a href="https://buymeachai.in/aryashjain" target="_blank" rel="noopener">☕ Buy me a chai</a>
+        <a href="https://chromewebstore.google.com/detail/nndonefcldbdjachljmhpohahgigcfma?utm_source=item-share-cb" target="_blank" rel="noopener">🧩 Get the extension</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "FAANMG LeetCode Questions", "description": "400 LeetCode problems most asked by Meta, Amazon, Apple, Netflix, Microsoft, Google, LinkedIn, Intuit and other top companies, with company tags and a solved tracker.", "url": "https://utildeck.bot747.workers.dev/pages/faanmg-leetcode.html", "isPartOf": {"@type": "WebSite", "name": "UtilDeck", "url": "https://utildeck.bot747.workers.dev/"}}</script>
+  <script type="module">
+    import { QUESTIONS, COMPANIES } from '../scripts/faanmg-questions.js';
+    import { initNav } from '../scripts/nav.js';
+    import { initTheme } from '../scripts/utils.js';
+
+    initNav();
+    initTheme(document.getElementById('themeToggle'));
+
+    const STORAGE_KEY = 'utildeck_faanmg_solved';
+    const DIFF_LABEL = { E: 'Easy', M: 'Medium', H: 'Hard' };
+    const DIFF_CLASS = { E: 'easy', M: 'medium', H: 'hard' };
+    const DIFF_ORDER = { E: 0, M: 1, H: 2 };
+    const TOTAL = QUESTIONS.length;
+
+    // Derived fields: overall rank (the list is already in rank order), company count, total frequency
+    const items = QUESTIONS.map((q, i) => ({
+      ...q,
+      rank: i + 1,
+      total: Object.values(q.c).reduce((sum, f) => sum + f, 0),
+    }));
+
+    const $ = id => document.getElementById(id);
+    const rowsEl = $('questionRows');
+    const pagerEl = $('pager');
+    const searchEl = $('searchInput');
+    const sortEl = $('sortSelect');
+    const pageSizeEl = $('pageSizeSelect');
+    const companyFiltersEl = $('companyFilters');
+
+    const state = { query: '', diff: 'ALL', company: 'ALL', status: 'ALL', sort: 'rank', pageSize: 25, page: 1 };
+    let solved = loadSolved();
+
+    function loadSolved() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return new Set(Array.isArray(saved) ? saved : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveSolved() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...solved]));
+      } catch (e) {
+        console.error('Could not save progress:', e);
+      }
+    }
+
+    function esc(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Company filter buttons, with the number of questions each company has in the list
+    function buildCompanyFilters() {
+      const buttons = COMPANIES.map(co => {
+        const count = items.filter(x => co.id in x.c).length;
+        return `<button class="btn btn-secondary" data-filter="company" data-value="${esc(co.id)}" aria-pressed="false">${esc(co.name)} · ${count}</button>`;
+      });
+      const all = `<button class="btn btn-secondary active" data-filter="company" data-value="ALL" aria-pressed="true">All companies</button>`;
+      companyFiltersEl.insertAdjacentHTML('beforeend', all + buttons.join(''));
+    }
+
+    function applyFilters() {
+      const q = state.query.trim().toLowerCase();
+      const list = items.filter(x => {
+        if (state.diff !== 'ALL' && x.d !== state.diff) return false;
+        if (state.company !== 'ALL' && !(state.company in x.c)) return false;
+        if (state.status === 'SOLVED' && !solved.has(x.s)) return false;
+        if (state.status === 'TODO' && solved.has(x.s)) return false;
+        if (q && !(x.t.toLowerCase().includes(q) || x.k.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const byRank = (a, b) => a.rank - b.rank;
+      if (state.sort === 'freq') list.sort((a, b) => b.total - a.total || byRank(a, b));
+      else if (state.sort === 'title') list.sort((a, b) => a.t.localeCompare(b.t) || byRank(a, b));
+      else if (state.sort === 'diff') list.sort((a, b) => DIFF_ORDER[a.d] - DIFF_ORDER[b.d] || byRank(a, b));
+      else list.sort(byRank);
+      return list;
+    }
+
+    function companiesHtml(x) {
+      return COMPANIES
+        .filter(co => co.id in x.c)
+        .map(co => `<span class="fq-co fq-co-${esc(co.id)}" title="${esc(co.name)}: frequency ${x.c[co.id]}">${esc(co.short)}</span>`)
+        .join('');
+    }
+
+    function topicsHtml(x) {
+      const topics = x.k.split(',').map(t => t.trim()).filter(Boolean);
+      const shown = topics.slice(0, 3).map(esc).join(', ');
+      const more = topics.length > 3 ? ` +${topics.length - 3}` : '';
+      return shown + more;
+    }
+
+    function rowHtml(x) {
+      const isSolved = solved.has(x.s);
+      return `<tr class="${isSolved ? 'is-solved' : ''}">
+        <td class="fq-col-tick">
+          <label class="fq-tick"><input type="checkbox" data-slug="${esc(x.s)}" ${isSolved ? 'checked' : ''} aria-label="Mark ${esc(x.t)} as solved"></label>
+        </td>
+        <td class="fq-col-num fq-num">${x.rank}</td>
+        <td class="fq-title"><a href="https://leetcode.com/problems/${esc(x.s)}/" target="_blank" rel="noopener">${esc(x.t)}</a><span class="fq-ext" aria-hidden="true">↗</span></td>
+        <td class="fq-col-diff"><span class="fq-diff fq-diff-${DIFF_CLASS[x.d]}">${DIFF_LABEL[x.d]}</span></td>
+        <td><div class="fq-companies">${companiesHtml(x)}</div></td>
+        <td class="fq-col-topics fq-topics">${topicsHtml(x)}</td>
+      </tr>`;
+    }
+
+    function renderStats() {
+      const solvedCount = items.filter(x => solved.has(x.s)).length;
+      const pct = Math.round((solvedCount / TOTAL) * 100);
+      $('solvedCount').textContent = solvedCount;
+      $('totalCount').textContent = TOTAL;
+      $('solvedPct').textContent = pct;
+      $('progressFill').style.width = pct + '%';
+
+      $('diffCounts').innerHTML = ['E', 'M', 'H'].map(d => {
+        const all = items.filter(x => x.d === d);
+        const done = all.filter(x => solved.has(x.s)).length;
+        return `<span class="fq-count">${DIFF_LABEL[d]} ${done}/${all.length}</span>`;
+      }).join('');
+    }
+
+    function renderPager(totalPages) {
+      if (totalPages <= 1) {
+        pagerEl.innerHTML = '';
+        return;
+      }
+      const cur = state.page;
+      const wanted = new Set([1, totalPages, cur - 1, cur, cur + 1].filter(p => p >= 1 && p <= totalPages));
+      const pages = [...wanted].sort((a, b) => a - b);
+
+      let html = `<button class="btn btn-secondary" data-page="${cur - 1}" ${cur === 1 ? 'disabled' : ''} aria-label="Previous page">‹ Prev</button>`;
+      let prev = 0;
+      for (const p of pages) {
+        if (p - prev > 1) html += `<span class="fq-ellipsis">…</span>`;
+        const isCurrent = p === cur;
+        html += `<button class="btn ${isCurrent ? 'btn-primary' : 'btn-secondary'}" data-page="${p}" ${isCurrent ? 'aria-current="page"' : ''}>${p}</button>`;
+        prev = p;
+      }
+      html += `<button class="btn btn-secondary" data-page="${cur + 1}" ${cur === totalPages ? 'disabled' : ''} aria-label="Next page">Next ›</button>`;
+      pagerEl.innerHTML = html;
+    }
+
+    function render() {
+      const list = applyFilters();
+      const totalPages = Math.max(1, Math.ceil(list.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      const start = (state.page - 1) * state.pageSize;
+      const pageItems = list.slice(start, start + state.pageSize);
+
+      rowsEl.innerHTML = pageItems.map(rowHtml).join('');
+      $('emptyState').hidden = list.length > 0;
+      $('resultSummary').textContent = list.length
+        ? `Showing ${start + 1}–${start + pageItems.length} of ${list.length} questions`
+        : 'No questions to show';
+      renderPager(totalPages);
+      renderStats();
+    }
+
+    // Keep the active state on the filter buttons in sync with the state
+    function syncFilterButtons() {
+      document.querySelectorAll('[data-filter]').forEach(btn => {
+        const active = state[btn.dataset.filter] === btn.dataset.value;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    document.addEventListener('click', e => {
+      const filterBtn = e.target.closest('[data-filter]');
+      if (filterBtn) {
+        state[filterBtn.dataset.filter] = filterBtn.dataset.value;
+        state.page = 1;
+        syncFilterButtons();
+        render();
+        return;
+      }
+
+      const pageBtn = e.target.closest('[data-page]');
+      if (pageBtn && !pageBtn.disabled) {
+        state.page = Number(pageBtn.dataset.page);
+        render();
+        window.scrollTo({ top: document.querySelector('.fq-table-wrap').getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
+      }
+    });
+
+    // Ticking a box saves it; the row re-renders, so put focus back on the same box afterwards
+    rowsEl.addEventListener('change', e => {
+      const box = e.target;
+      if (!box.matches('input[data-slug]')) return;
+      const slug = box.dataset.slug;
+      if (box.checked) solved.add(slug);
+      else solved.delete(slug);
+      saveSolved();
+      render();
+      rowsEl.querySelector(`input[data-slug="${CSS.escape(slug)}"]`)?.focus();
+    });
+
+    searchEl.addEventListener('input', () => {
+      state.query = searchEl.value;
+      state.page = 1;
+      render();
+    });
+
+    sortEl.addEventListener('change', () => {
+      state.sort = sortEl.value;
+      state.page = 1;
+      render();
+    });
+
+    pageSizeEl.addEventListener('change', () => {
+      state.pageSize = Number(pageSizeEl.value);
+      state.page = 1;
+      render();
+    });
+
+    $('clearFiltersBtn').addEventListener('click', () => {
+      Object.assign(state, { query: '', diff: 'ALL', company: 'ALL', status: 'ALL', page: 1 });
+      searchEl.value = '';
+      syncFilterButtons();
+      render();
+    });
+
+    $('resetProgressBtn').addEventListener('click', () => {
+      if (solved.size && confirm('Clear all your ticks on this list?')) {
+        solved = new Set();
+        saveSolved();
+        render();
+      }
+    });
+
+    buildCompanyFilters();
+    syncFilterButtons();
+    render();
+  </script>
+</body>
+</html>

@@ -626,6 +626,15 @@ export const TOOLS = [
     description: 'Monthly loan EMI, total interest and total payment.',
     keywords: ['emi', 'loan', 'interest', 'instalment', 'home loan', 'calculator', 'mortgage'],
   },
+  {
+    name: 'FAANMG LeetCode Questions',
+    path: 'pages/faanmg-leetcode.html',
+    icon: '✓',
+    category: 'developer',
+    textCard: true,
+    description: '400 LeetCode problems asked by Meta, Amazon, Google, LinkedIn, Intuit and 12 other top companies, with a solved tracker.',
+    keywords: ['leetcode', 'faang', 'faanmg', 'meta', 'amazon', 'apple', 'netflix', 'microsoft', 'google', 'linkedin', 'intuit', 'uber', 'airbnb', 'adobe', 'salesforce', 'oracle', 'paypal', 'bloomberg', 'atlassian', 'snap', 'interview', 'coding', 'questions', 'company', 'practice'],
+  },
 ];
 
 const CATEGORY_NAMES = Object.fromEntries(CATEGORIES.map(c => [c.id, c.name]));
