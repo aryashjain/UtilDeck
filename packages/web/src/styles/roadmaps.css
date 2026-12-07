@@ -137,3 +137,61 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Interview prep */
+.rm-interview {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.rm-interview > h4 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+.rm-interview-overview {
+  color: var(--text-secondary);
+  margin: 0 0 1rem;
+}
+
+.rm-google,
+.rm-companies {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.rm-google h5,
+.rm-companies h5 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.rm-google h6 {
+  margin: 0.8rem 0 0.3rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.rm-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+  line-height: 1.5;
+}
+
+.rm-companies .rm-tracks {
+  margin: 0 0 0.75rem;
+}
+
+.rm-disclaimer {
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}

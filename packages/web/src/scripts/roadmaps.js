@@ -1,4 +1,4 @@
-import { ROADMAPS } from './roadmaps-data.js';
+import { ROADMAPS, COMPANY_ORDER } from './roadmaps-data.js';
 import { initNav } from './nav.js';
 import { initTheme } from './utils.js';
 
@@ -19,6 +19,44 @@ function loadProgress() {
 
 let progress = loadProgress();
 let currentId = ROADMAPS[0].id;
+let currentCompany = COMPANY_ORDER[0];
+
+function fillList(id, items) {
+  $(id).replaceChildren(...items.map(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }));
+}
+
+function renderInterview(track) {
+  const info = track.interview;
+  $('interviewOverview').textContent = info.overview;
+
+  fillList('googleRounds', info.google.rounds);
+  fillList('googleEvaluates', info.google.evaluates);
+  fillList('googlePrep', info.google.prep);
+
+  const companies = COMPANY_ORDER.filter(name => info.companies[name]);
+  if (!companies.includes(currentCompany)) currentCompany = companies[0];
+
+  $('companyButtons').replaceChildren(...companies.map(name => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-secondary rm-tab';
+    btn.textContent = name;
+    const pressed = name === currentCompany;
+    btn.setAttribute('aria-pressed', String(pressed));
+    if (pressed) btn.classList.add('active');
+    btn.addEventListener('click', () => {
+      currentCompany = name;
+      renderInterview(track);
+    });
+    return btn;
+  }));
+
+  fillList('companyNotes', info.companies[currentCompany] || []);
+}
 
 function saveProgress() {
   try {
@@ -86,6 +124,7 @@ function renderTrack() {
   $('trackTitle').textContent = track.title;
   $('trackSummary').textContent = track.summary;
   updateProgressBar(track);
+  renderInterview(track);
 
   const phasesEl = $('phases');
   phasesEl.replaceChildren(...track.phases.map((phase, p) => {
