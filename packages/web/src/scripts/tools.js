@@ -644,6 +644,15 @@ export const TOOLS = [
     description: 'Step-by-step learning roadmaps for SDE, SDE 2, GenAI, ML and AI, SRE, DevOps, Data Engineering and Frontend, with a progress tracker.',
     keywords: ['roadmap', 'roadmaps', 'learning path', 'career', 'sde', 'sde 2', 'software engineer', 'genai', 'gen ai', 'ml', 'ai', 'machine learning', 'sre', 'devops', 'data engineer', 'frontend', 'study plan', 'progress'],
   },
+  {
+    name: 'System Design Study Guide',
+    path: 'pages/system-design.html',
+    icon: '🏗️',
+    category: 'developer',
+    textCard: true,
+    description: 'Core system design topics with trade-offs, 8 practice questions with a self-check rubric, a 45-minute timer, latency numbers and flashcards.',
+    keywords: ['system design', 'system design interview', 'scalability', 'load balancer', 'caching', 'sharding', 'cap theorem', 'consistency', 'cdn', 'dns', 'queue', 'practice', 'flashcards', 'latency numbers', 'estimates', 'interview prep'],
+  },
 ];
 
 const CATEGORY_NAMES = Object.fromEntries(CATEGORIES.map(c => [c.id, c.name]));

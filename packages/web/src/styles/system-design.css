@@ -1,0 +1,500 @@
+/* System design study guide. Builds on main.css variables and .btn classes. */
+
+.sd-hero h2 {
+  margin: 0 0 0.35rem;
+}
+
+.sd-hero p {
+  color: var(--text-secondary);
+  margin: 0 0 0.4rem;
+}
+
+.sd-credit {
+  font-size: 0.85rem;
+}
+
+.sd-credit a {
+  color: var(--accent-color);
+}
+
+.sd-hint {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin: 0 0 0.9rem;
+}
+
+.sd-section-title {
+  margin: 1.5rem 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+/* Timer */
+.sd-timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: 1.25rem 0 0.5rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.8rem;
+  box-shadow: var(--shadow);
+}
+
+.sd-timer-display {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.sd-timer.is-low .sd-timer-display {
+  color: var(--danger-color);
+}
+
+.sd-timer.is-over .sd-timer-display {
+  color: var(--danger-color);
+  text-decoration: line-through;
+}
+
+.sd-timer-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sd-timer-label {
+  width: 100%;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+/* Tabs */
+.sd-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0.75rem;
+}
+
+.sd-tab-small {
+  font-size: 0.85rem;
+  padding: 0.35rem 0.7rem;
+}
+
+.sd-tab-small.is-done::after {
+  content: ' ✓';
+  color: var(--success-color);
+}
+
+/* Progress */
+.sd-progress {
+  margin-bottom: 1rem;
+}
+
+.sd-progress-bar {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+
+.sd-progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--success-color);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.sd-progress-text {
+  margin-top: 0.4rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sd-panel[hidden] {
+  display: none;
+}
+
+/* Learn */
+.sd-topics {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.sd-topic {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+
+.sd-topic > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  font-weight: 600;
+}
+
+.sd-topic > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sd-topic > summary::after {
+  content: '▸';
+  color: var(--text-secondary);
+  transition: transform 0.2s ease;
+}
+
+.sd-topic[open] > summary::after {
+  transform: rotate(90deg);
+}
+
+.sd-topic > summary:hover {
+  background: var(--bg-primary);
+}
+
+.sd-topic-name {
+  flex: 1 1 auto;
+}
+
+.sd-topic.is-done {
+  border-color: var(--success-color);
+}
+
+.sd-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.sd-pill-done {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: var(--success-color);
+  color: var(--success-color);
+}
+
+.sd-topic-body {
+  padding: 0 1rem 1rem;
+  line-height: 1.55;
+}
+
+.sd-topic-body p {
+  margin: 0 0 0.6rem;
+}
+
+.sd-mini {
+  margin: 0.8rem 0 0.3rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.sd-bullets {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+  line-height: 1.5;
+}
+
+.sd-topic-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.sd-topic-foot a,
+.sd-source a,
+.sd-steps a {
+  color: var(--accent-color);
+}
+
+.sd-check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  cursor: pointer;
+  line-height: 1.45;
+}
+
+.sd-check input {
+  margin-top: 0.25rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+  accent-color: var(--success-color);
+}
+
+/* Approach */
+.sd-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.sd-step {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+}
+
+.sd-step-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.sd-step-num {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--accent-color);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sd-step-time {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Practice */
+.sd-question-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.sd-question {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.8rem;
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--shadow);
+}
+
+.sd-q-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+
+.sd-q-head h3 {
+  margin: 0;
+}
+
+.sd-q-prompt {
+  margin: 0.6rem 0 0.2rem;
+  line-height: 1.55;
+}
+
+.sd-block {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.sd-block h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.98rem;
+}
+
+.sd-block .sd-check {
+  display: flex;
+  margin-bottom: 0.4rem;
+}
+
+.sd-reveal {
+  margin-top: 1rem;
+}
+
+.sd-answer {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--accent-color);
+  background: var(--bg-primary);
+  border-radius: 0 0.5rem 0.5rem 0;
+  line-height: 1.55;
+}
+
+.sd-answer h4 {
+  margin: 0.8rem 0 0.3rem;
+  font-size: 0.9rem;
+}
+
+.sd-answer h4:first-child {
+  margin-top: 0;
+}
+
+.sd-answer p {
+  margin: 0;
+}
+
+.sd-source {
+  margin-top: 0.9rem !important;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* Numbers */
+.sd-calc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.sd-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.5rem;
+  padding: 0.9rem 1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+}
+
+.sd-results dt {
+  color: var(--text-secondary);
+}
+
+.sd-results dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+
+.sd-table th,
+.sd-table td {
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.sd-table th {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Flashcards */
+.sd-card-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 0.5rem 0 1rem;
+}
+
+.sd-card {
+  width: min(560px, 100%);
+  min-height: 220px;
+  padding: 1.5rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--accent-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.sd-card:hover {
+  transform: translateY(-2px);
+}
+
+.sd-card.is-flipped {
+  border-color: var(--success-color);
+}
+
+.sd-card-face {
+  display: block;
+}
+
+.sd-card-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.sd-card-count,
+.sd-card-score {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .sd-timer-display {
+    font-size: 1.6rem;
+  }
+
+  .sd-card {
+    min-height: 180px;
+    font-size: 1rem;
+  }
+}

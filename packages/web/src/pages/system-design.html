@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="System design interview study guide: core topics with trade-offs, a 4-step approach, 8 practice questions with a self-check rubric, latency numbers, and flashcards.">
+  <meta name="keywords" content="UtilDeck, system design, system design interview, system design primer, scalability, load balancer, caching, sharding, CAP theorem, practice questions, flashcards">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://utildeck.bot747.workers.dev/pages/system-design.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="UtilDeck">
+  <meta property="og:title" content="System Design Study Guide: Topics, Practice and Flashcards | UtilDeck">
+  <meta property="og:description" content="Core system design topics with trade-offs, 8 practice questions with a self-check rubric, latency numbers and flashcards.">
+  <meta property="og:url" content="https://utildeck.bot747.workers.dev/pages/system-design.html">
+  <meta property="og:image" content="https://utildeck.bot747.workers.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="System Design Study Guide | UtilDeck">
+  <meta name="twitter:description" content="Core topics with trade-offs, practice questions with a rubric, latency numbers and flashcards.">
+  <title>System Design Study Guide: Topics, Practice and Flashcards | UtilDeck</title>
+  <link rel="icon" type="image/png" href="../assets/light-icon64.png">
+  <link rel="apple-touch-icon" href="../assets/light-icon180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    // Apply the saved theme before the page is first drawn, so it never flashes light
+    (function () {
+      var saved = localStorage.getItem('toolkit_theme');
+      var dark = saved === 'dark' || (saved === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark-mode');
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles/main.css">
+  <link rel="stylesheet" href="../styles/system-design.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1842686497509208"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <img class="brand-logo" src="../assets/light-icon64.png" alt="" width="36" height="36">
+        <div class="brand-text">
+          <h1>UtilDeck</h1>
+          <span class="brand-tagline">Your everyday toolkit</span>
+        </div>
+      </div>
+      <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode"></button>
+    </div>
+  </header>
+
+  <nav class="tool-nav" id="toolNav"></nav>
+
+  <main class="container">
+    <section class="editor-section">
+      <div class="sd-hero">
+        <h2>System Design Study Guide</h2>
+        <p>Learn the core topics, practise the interview approach on real questions, and drill the numbers and trade-offs. Your progress is saved in this browser.</p>
+        <p class="sd-credit">Adapted from <a href="https://github.com/donnemartin/system-design-primer" target="_blank" rel="noopener">donnemartin/system-design-primer</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Content is paraphrased and summarised. Follow the links for the full source.</p>
+      </div>
+
+      <div class="sd-timer" id="timerBox" aria-live="off">
+        <div class="sd-timer-display" id="timerDisplay">45:00</div>
+        <div class="sd-timer-controls">
+          <span class="sd-timer-label" id="timerLabel">Interview timer</span>
+          <button class="btn btn-primary" id="timerStart" type="button">Start 45 min</button>
+          <button class="btn btn-secondary" id="timerPause" type="button" disabled>Pause</button>
+          <button class="btn btn-secondary" id="timerReset" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="sd-tabs" role="tablist" aria-label="Study sections" id="tabs">
+        <button class="btn btn-secondary sd-tab active" role="tab" aria-selected="true" data-tab="learn">Learn</button>
+        <button class="btn btn-secondary sd-tab" role="tab" aria-selected="false" data-tab="approach">Approach</button>
+        <button class="btn btn-secondary sd-tab" role="tab" aria-selected="false" data-tab="practice">Practice</button>
+        <button class="btn btn-secondary sd-tab" role="tab" aria-selected="false" data-tab="numbers">Numbers</button>
+        <button class="btn btn-secondary sd-tab" role="tab" aria-selected="false" data-tab="cards">Flashcards</button>
+      </div>
+
+      <div class="sd-progress">
+        <div class="sd-progress-bar" aria-hidden="true"><div class="sd-progress-fill" id="progressFill"></div></div>
+        <div class="sd-progress-text"><strong id="studiedCount">0</strong> of <span id="topicTotal">0</span> topics studied · <strong id="practisedCount">0</strong> of <span id="questionTotal">0</span> questions practised</div>
+      </div>
+
+      <!-- Learn -->
+      <div class="sd-panel" id="panel-learn" role="tabpanel">
+        <p class="sd-hint">Each topic has one key idea and the trade-offs to name in an interview. Tick it once you can explain it without notes.</p>
+        <div class="sd-topics" id="topicList"></div>
+      </div>
+
+      <!-- Approach -->
+      <div class="sd-panel" id="panel-approach" role="tabpanel" hidden>
+        <p class="sd-hint">The system design interview is an open conversation, and you are expected to lead it. Use these four steps, in order.</p>
+        <ol class="sd-steps" id="stepList"></ol>
+        <p class="sd-hint">Tip: start the 45-minute timer on the Practice tab and follow the steps. Keep an eye on the time for each step.</p>
+      </div>
+
+      <!-- Practice -->
+      <div class="sd-panel" id="panel-practice" role="tabpanel" hidden>
+        <p class="sd-hint">Pick a question, read the prompt, and answer out loud for 35 to 45 minutes before you open the model answer.</p>
+        <div class="sd-question-picker" id="questionPicker" role="group" aria-label="Choose a question"></div>
+        <article class="sd-question" id="questionCard" aria-live="polite"></article>
+      </div>
+
+      <!-- Numbers -->
+      <div class="sd-panel" id="panel-numbers" role="tabpanel" hidden>
+        <h3 class="sd-section-title">Back-of-the-envelope calculator</h3>
+        <p class="sd-hint">Enter your estimates. The results update as you type, so you can try different traffic levels.</p>
+        <div class="sd-calc">
+          <label class="sd-field">Requests per second <input type="number" id="calcQps" class="text-input" value="1000" min="0"></label>
+          <label class="sd-field">Average response size (KB) <input type="number" id="calcSize" class="text-input" value="10" min="0"></label>
+          <label class="sd-field">New data written per request (KB) <input type="number" id="calcWrite" class="text-input" value="1" min="0"></label>
+          <label class="sd-field">Years of data to keep <input type="number" id="calcYears" class="text-input" value="3" min="0"></label>
+        </div>
+        <dl class="sd-results" id="calcResults"></dl>
+        <p class="sd-hint">Rules of thumb: 1 request per second is about 2.5 million requests a month. A day has 86,400 seconds.</p>
+
+        <h3 class="sd-section-title">Latency numbers every programmer should know</h3>
+        <table class="sd-table">
+          <thead><tr><th scope="col">Operation</th><th scope="col">Time</th></tr></thead>
+          <tbody id="latencyRows"></tbody>
+        </table>
+
+        <h3 class="sd-section-title">Powers of two</h3>
+        <table class="sd-table">
+          <thead><tr><th scope="col">Power</th><th scope="col">Exact</th><th scope="col">Approx</th><th scope="col">Bytes</th></tr></thead>
+          <tbody id="powerRows"></tbody>
+        </table>
+      </div>
+
+      <!-- Flashcards -->
+      <div class="sd-panel" id="panel-cards" role="tabpanel" hidden>
+        <p class="sd-hint">Read the question, say the answer out loud, then flip the card to check.</p>
+        <div class="sd-card-wrap">
+          <button class="sd-card" id="card" type="button" aria-pressed="false">
+            <span class="sd-card-face" id="cardText"></span>
+          </button>
+        </div>
+        <div class="sd-card-controls">
+          <button class="btn btn-secondary" id="cardPrev" type="button">Previous</button>
+          <span id="cardCount" class="sd-card-count"></span>
+          <button class="btn btn-secondary" id="cardNext" type="button">Next</button>
+        </div>
+        <div class="sd-card-controls">
+          <button class="btn btn-secondary" id="cardShuffle" type="button">Shuffle</button>
+          <button class="btn btn-primary" id="cardGot" type="button">I knew this</button>
+          <span class="sd-card-score" id="cardScore"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-guide" aria-labelledby="guide-sd">
+      <h2 id="guide-sd">How to use this guide</h2>
+      <ol class="guide-steps">
+        <li>Learn the topics so you can name the trade-off for each one.</li>
+        <li>Practise two or three questions a week with the timer, using the step order.</li>
+        <li>Use the Numbers tab to make estimates quickly, and the flashcards to keep facts fresh.</li>
+      </ol>
+      <div class="faq">
+        <div class="faq-item">
+          <h3>Do I need to know everything here?</h3>
+          <p>No. How deep you need to go depends on your experience and the role. Start broad, then go deeper on the two or three areas that matter for your interviews.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Are the model answers the only correct answers?</h3>
+          <p>No. Interviews are open-ended. The rubric is a check on whether you covered the important points and explained your trade-offs.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is my progress saved?</h3>
+          <p>Yes. Ticks and practised questions are stored in your browser's local storage. They stay on this device and are not sent anywhere.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-made">Made with <span aria-label="love">❤️</span> by <strong>Aryash</strong></p>
+      <div class="footer-links">
+        <a href="https://x.com/Aaryash747" target="_blank" rel="noopener">@Aaryash747</a>
+        <a href="https://aryashjain.github.io/Portfolio/" target="_blank" rel="noopener">Portfolio</a>
+        <a href="https://buymeacoffee.com/aryashenun" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+        <a href="https://buymeachai.in/aryashjain" target="_blank" rel="noopener">☕ Buy me a chai</a>
+        <a href="https://chromewebstore.google.com/detail/nndonefcldbdjachljmhpohahgigcfma?utm_source=item-share-cb" target="_blank" rel="noopener">🧩 Get the extension</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "System Design Study Guide", "description": "Core system design topics with trade-offs, practice questions with a rubric, latency numbers and flashcards.", "url": "https://utildeck.bot747.workers.dev/pages/system-design.html", "isPartOf": {"@type": "WebSite", "name": "UtilDeck", "url": "https://utildeck.bot747.workers.dev/"}}</script>
+  <script type="module" src="../scripts/system-design.js"></script>
+</body>
+</html>
