@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Step-by-step career roadmaps for SDE, SDE 2, GenAI, ML and AI, SRE, DevOps, Data Engineering and Frontend. Tick off each topic as you learn it.">
+  <meta name="keywords" content="UtilDeck, roadmap, SDE roadmap, SDE 2 roadmap, GenAI roadmap, ML roadmap, AI roadmap, SRE roadmap, DevOps roadmap, data engineer roadmap, frontend roadmap, software engineer learning path">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://utildeck.bot747.workers.dev/pages/roadmaps.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="UtilDeck">
+  <meta property="og:title" content="Career Roadmaps: SDE, GenAI, ML, SRE and more | UtilDeck">
+  <meta property="og:description" content="Step-by-step learning roadmaps for SDE, SDE 2, GenAI, ML and AI, SRE, DevOps, Data Engineering and Frontend, with a progress tracker.">
+  <meta property="og:url" content="https://utildeck.bot747.workers.dev/pages/roadmaps.html">
+  <meta property="og:image" content="https://utildeck.bot747.workers.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Career Roadmaps: SDE, GenAI, ML, SRE and more | UtilDeck">
+  <meta name="twitter:description" content="Step-by-step learning roadmaps for SDE, SDE 2, GenAI, ML and AI, SRE, DevOps, Data Engineering and Frontend, with a progress tracker.">
+  <title>Career Roadmaps: SDE, GenAI, ML, SRE and more | UtilDeck</title>
+  <link rel="icon" type="image/png" href="../assets/light-icon64.png">
+  <link rel="apple-touch-icon" href="../assets/light-icon180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    // Apply the saved theme before the page is first drawn, so it never flashes light
+    (function () {
+      var saved = localStorage.getItem('toolkit_theme');
+      var dark = saved === 'dark' || (saved === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark-mode');
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles/main.css">
+  <link rel="stylesheet" href="../styles/roadmaps.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1842686497509208"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <img class="brand-logo" src="../assets/light-icon64.png" alt="" width="36" height="36">
+        <div class="brand-text">
+          <h1>UtilDeck</h1>
+          <span class="brand-tagline">Your everyday toolkit</span>
+        </div>
+      </div>
+      <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode"></button>
+    </div>
+  </header>
+
+  <nav class="tool-nav" id="toolNav"></nav>
+
+  <main class="container">
+    <section class="editor-section">
+      <div class="rm-hero">
+        <h2>Career Roadmaps</h2>
+        <p>Step-by-step learning paths for the roles you are working towards. Pick a track, work through the phases in order, and tick off each topic as you learn it. Progress is saved in this browser.</p>
+      </div>
+
+      <div class="rm-tracks" role="group" aria-label="Choose a roadmap" id="trackButtons"></div>
+
+      <article class="rm-track" id="trackPanel" aria-live="polite">
+        <header class="rm-track-head">
+          <div>
+            <h3 id="trackTitle"></h3>
+            <p id="trackSummary"></p>
+          </div>
+          <div class="rm-progress">
+            <div class="rm-progress-bar" aria-hidden="true"><div class="rm-progress-fill" id="progressFill"></div></div>
+            <div class="rm-progress-text"><strong id="doneCount">0</strong> of <span id="totalCount">0</span> topics done (<span id="donePct">0</span>%)</div>
+          </div>
+        </header>
+
+        <div class="rm-phases" id="phases"></div>
+
+        <div class="rm-actions">
+          <button class="btn btn-secondary" id="resetTrackBtn">Reset this roadmap</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="seo-guide" aria-labelledby="guide-roadmaps">
+      <h2 id="guide-roadmaps">How to use these roadmaps</h2>
+      <ol class="guide-steps">
+        <li>Choose the role you want, such as SDE, GenAI or SRE.</li>
+        <li>Work through the phases in order. Later phases assume the earlier ones.</li>
+        <li>Tick each topic when you can explain it and have used it in practice, not just read about it.</li>
+      </ol>
+      <div class="faq">
+        <div class="faq-item">
+          <h3>Do I need to finish every topic before applying?</h3>
+          <p>No. Roadmaps show what the role usually expects. Use them to find gaps, then build projects that cover the topics you care about most.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is my progress saved?</h3>
+          <p>Yes. Ticks are stored in your browser's local storage for each roadmap. They stay on this device and are not sent anywhere. Clearing your browser data, or using "Reset this roadmap", removes them.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can I follow more than one roadmap?</h3>
+          <p>Yes. Each roadmap keeps its own progress, so you can switch between tracks without losing ticks.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-made">Made with <span aria-label="love">❤️</span> by <strong>Aryash</strong></p>
+      <div class="footer-links">
+        <a href="https://x.com/Aaryash747" target="_blank" rel="noopener">@Aaryash747</a>
+        <a href="https://aryashjain.github.io/Portfolio/" target="_blank" rel="noopener">Portfolio</a>
+        <a href="https://buymeacoffee.com/aryashenun" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+        <a href="https://buymeachai.in/aryashjain" target="_blank" rel="noopener">☕ Buy me a chai</a>
+        <a href="https://chromewebstore.google.com/detail/nndonefcldbdjachljmhpohahgigcfma?utm_source=item-share-cb" target="_blank" rel="noopener">🧩 Get the extension</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Career Roadmaps", "description": "Step-by-step learning roadmaps for SDE, SDE 2, GenAI, ML and AI, SRE, DevOps, Data Engineering and Frontend, with a progress tracker.", "url": "https://utildeck.bot747.workers.dev/pages/roadmaps.html", "isPartOf": {"@type": "WebSite", "name": "UtilDeck", "url": "https://utildeck.bot747.workers.dev/"}}</script>
+  <script type="module" src="../scripts/roadmaps.js"></script>
+</body>
+</html>

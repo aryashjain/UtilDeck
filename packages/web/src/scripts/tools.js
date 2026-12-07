@@ -635,6 +635,15 @@ export const TOOLS = [
     description: '400 LeetCode problems asked by Meta, Amazon, Google, LinkedIn, Intuit and 12 other top companies, with a solved tracker.',
     keywords: ['leetcode', 'faang', 'faanmg', 'meta', 'amazon', 'apple', 'netflix', 'microsoft', 'google', 'linkedin', 'intuit', 'uber', 'airbnb', 'adobe', 'salesforce', 'oracle', 'paypal', 'bloomberg', 'atlassian', 'snap', 'interview', 'coding', 'questions', 'company', 'practice'],
   },
+  {
+    name: 'Career Roadmaps',
+    path: 'pages/roadmaps.html',
+    icon: '🗺️',
+    category: 'developer',
+    textCard: true,
+    description: 'Step-by-step learning roadmaps for SDE, SDE 2, GenAI, ML and AI, SRE, DevOps, Data Engineering and Frontend, with a progress tracker.',
+    keywords: ['roadmap', 'roadmaps', 'learning path', 'career', 'sde', 'sde 2', 'software engineer', 'genai', 'gen ai', 'ml', 'ai', 'machine learning', 'sre', 'devops', 'data engineer', 'frontend', 'study plan', 'progress'],
+  },
 ];
 
 const CATEGORY_NAMES = Object.fromEntries(CATEGORIES.map(c => [c.id, c.name]));

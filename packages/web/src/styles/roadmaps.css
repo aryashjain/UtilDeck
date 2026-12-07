@@ -1,0 +1,139 @@
+/* Career roadmaps page. Builds on main.css variables and .btn classes. */
+
+.rm-hero h2 {
+  margin: 0 0 0.35rem;
+}
+
+.rm-hero p {
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Track tabs */
+.rm-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+}
+
+.rm-tab-count {
+  font-size: 0.8em;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Track panel */
+.rm-track {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.8rem;
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.rm-track-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+  gap: 1rem;
+  align-items: center;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.rm-track-head h3 {
+  margin: 0 0 0.3rem;
+}
+
+.rm-track-head p {
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.rm-progress-bar {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+
+.rm-progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--success-color);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.rm-progress-text {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phases */
+.rm-phases {
+  display: grid;
+  gap: 1rem;
+}
+
+.rm-phase {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+}
+
+.rm-phase-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.rm-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.rm-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  line-height: 1.45;
+}
+
+.rm-item:hover {
+  background: var(--bg-secondary);
+}
+
+.rm-item input {
+  margin-top: 0.25rem;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--success-color);
+}
+
+.rm-item.is-done span {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+.rm-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+@media (max-width: 640px) {
+  .rm-track-head {
+    grid-template-columns: 1fr;
+  }
+}
