@@ -195,3 +195,38 @@
   font-size: 0.85rem;
   color: var(--text-secondary);
 }
+
+/* Real interview questions */
+.rm-questions {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.rm-questions h5 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.rm-questions .rm-tracks {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.rm-question-list li {
+  line-height: 1.5;
+}
+
+.rm-q-type {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}

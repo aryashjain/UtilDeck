@@ -1,4 +1,5 @@
 import { ROADMAPS, COMPANY_ORDER } from './roadmaps-data.js';
+import { QUESTIONS } from './roadmaps-questions.js';
 import { initNav } from './nav.js';
 import { initTheme } from './utils.js';
 
@@ -20,6 +21,7 @@ function loadProgress() {
 let progress = loadProgress();
 let currentId = ROADMAPS[0].id;
 let currentCompany = COMPANY_ORDER[0];
+let currentQuestionType = 'All';
 
 function fillList(id, items) {
   $(id).replaceChildren(...items.map(text => {
@@ -56,6 +58,37 @@ function renderInterview(track) {
   }));
 
   fillList('companyNotes', info.companies[currentCompany] || []);
+}
+
+function renderQuestions(track) {
+  const all = QUESTIONS[track.id] || [];
+  const types = ['All', ...new Set(all.map(item => item.type))];
+  if (!types.includes(currentQuestionType)) currentQuestionType = 'All';
+
+  $('questionFilters').replaceChildren(...types.map(type => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-secondary rm-tab';
+    btn.textContent = type;
+    const pressed = type === currentQuestionType;
+    btn.setAttribute('aria-pressed', String(pressed));
+    if (pressed) btn.classList.add('active');
+    btn.addEventListener('click', () => {
+      currentQuestionType = type;
+      renderQuestions(track);
+    });
+    return btn;
+  }));
+
+  const visible = all.filter(item => currentQuestionType === 'All' || item.type === currentQuestionType);
+  $('questionList').replaceChildren(...visible.map(item => {
+    const li = document.createElement('li');
+    const tag = document.createElement('span');
+    tag.className = 'rm-q-type';
+    tag.textContent = item.type;
+    li.append(tag, document.createTextNode(item.q));
+    return li;
+  }));
 }
 
 function saveProgress() {
@@ -125,6 +158,7 @@ function renderTrack() {
   $('trackSummary').textContent = track.summary;
   updateProgressBar(track);
   renderInterview(track);
+  renderQuestions(track);
 
   const phasesEl = $('phases');
   phasesEl.replaceChildren(...track.phases.map((phase, p) => {
