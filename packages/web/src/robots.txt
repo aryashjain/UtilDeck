@@ -1,3 +1,22 @@
+# Google Search crawlers
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Googlebot-News
+User-agent: Googlebot-Video
+User-agent: Google-InspectionTool
+User-agent: GoogleOther
+User-agent: FeedFetcher-Google
+Allow: /
+Disallow: /pages/note.html
+
+# Google Ads and AdSense crawlers. AdsBot ignores the * group, so it needs its own entry.
+User-agent: AdsBot-Google
+User-agent: AdsBot-Google-Mobile
+User-agent: Mediapartners-Google
+User-agent: APIs-Google
+Allow: /
+Disallow: /pages/note.html
+
 User-agent: *
 Allow: /
 Disallow: /pages/note.html
