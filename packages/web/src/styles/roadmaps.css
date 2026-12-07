@@ -482,3 +482,38 @@
     padding: 0.9rem;
   }
 }
+
+/* Company loop panel: shows the selected company's loop, Google included */
+.rm-loop {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.7rem;
+  padding: 1rem 1.05rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.rm-loop-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.rm-loop-section h6 {
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.rm-loop-section .rm-steps {
+  padding: 0;
+}
+
+.rm-bullets {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
+  line-height: 1.5;
+}

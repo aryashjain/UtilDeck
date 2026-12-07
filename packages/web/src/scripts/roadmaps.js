@@ -82,15 +82,6 @@ function nextTopic(track) {
   return null;
 }
 
-function fillList(id, items, className) {
-  $(id).replaceChildren(...items.map(text => {
-    const li = document.createElement('li');
-    if (className) li.className = className;
-    li.textContent = text;
-    return li;
-  }));
-}
-
 function renderTabs() {
   $('trackButtons').replaceChildren(...ROADMAPS.map(track => {
     const { total, finished } = countTrack(track);
@@ -206,14 +197,46 @@ function renderPhases(track) {
   }));
 }
 
+// Google's loop is a full object (rounds, evaluates, prep). Other companies are a list of notes.
+// Both show in the same panel, selected from the same company buttons.
+function companyEntries(info) {
+  const entries = { Google: info.google, ...info.companies };
+  return COMPANY_ORDER.filter(name => entries[name]).map(name => ({ name, entry: entries[name] }));
+}
+
+function loopSection(title, items, ordered) {
+  const wrap = document.createElement('div');
+  wrap.className = 'rm-loop-section';
+  const h = document.createElement('h6');
+  h.textContent = title;
+  const list = document.createElement(ordered ? 'ol' : 'ul');
+  list.className = ordered ? 'rm-steps' : 'rm-bullets';
+  items.forEach((text, i) => {
+    const li = document.createElement('li');
+    if (ordered) {
+      const n = document.createElement('span');
+      n.className = 'rm-step-num';
+      n.textContent = i + 1;
+      const body = document.createElement('span');
+      body.textContent = text;
+      li.append(n, body);
+    } else {
+      li.textContent = text;
+    }
+    list.append(li);
+  });
+  wrap.append(h, list);
+  return wrap;
+}
+
 function renderInterview(track) {
   const info = track.interview;
   $('interviewOverview').textContent = info.overview;
 
-  const companies = COMPANY_ORDER.filter(name => info.companies[name]);
-  if (!companies.includes(currentCompany)) currentCompany = companies[0];
+  const companies = companyEntries(info);
+  if (!companies.some(c => c.name === currentCompany)) currentCompany = companies[0].name;
 
-  $('companyButtons').replaceChildren(...companies.map(name => {
+  $('companyButtons').replaceChildren(...companies.map(({ name }) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn btn-secondary rm-tab';
@@ -228,22 +251,22 @@ function renderInterview(track) {
     return btn;
   }));
 
-  $('companyName').textContent = currentCompany;
-  fillList('companyNotes', info.companies[currentCompany] || [], 'rm-bullet');
+  const selected = companies.find(c => c.name === currentCompany).entry;
+  const panel = $('loopPanel');
+  const heading = document.createElement('h5');
+  heading.className = 'rm-loop-title';
+  heading.textContent = `${currentCompany} interview loop`;
 
-  const g = info.google;
-  $('googleRounds').replaceChildren(...g.rounds.map((text, i) => {
-    const li = document.createElement('li');
-    const n = document.createElement('span');
-    n.className = 'rm-step-num';
-    n.textContent = i + 1;
-    const body = document.createElement('span');
-    body.textContent = text;
-    li.append(n, body);
-    return li;
-  }));
-  fillList('googleEvaluates', g.evaluates, 'rm-bullet');
-  fillList('googlePrep', g.prep, 'rm-bullet');
+  if (Array.isArray(selected)) {
+    panel.replaceChildren(heading, loopSection('What to expect', selected, false));
+  } else {
+    panel.replaceChildren(
+      heading,
+      loopSection('Rounds, in order', selected.rounds, true),
+      loopSection('What they evaluate', selected.evaluates, false),
+      loopSection('How to prepare', selected.prep, false),
+    );
+  }
 }
 
 function questionId(track, index) {
