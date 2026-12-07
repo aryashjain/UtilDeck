@@ -93,3 +93,13 @@ export const QUESTIONS = {
     { type: 'Behavioural', q: 'Tell me about a performance improvement you shipped. How did you measure it?' },
   ],
 };
+
+// A simple answer skeleton for each round type. Students use it to structure a spoken answer.
+export const OUTLINES = {
+  Coding: ['Restate the problem and ask about input size and edge cases', 'Explain a brute-force approach and its complexity', 'Improve it: name the data structure or pattern that removes the bottleneck', 'Write the code, clearly named, one idea per block', 'Walk through two examples, including an edge case', 'State final time and space complexity'],
+  'System design': ['Clarify requirements: users, features, what is out of scope', 'Estimate scale: requests per second, storage, bandwidth', 'Sketch the API and the core data model', 'Draw the high-level components and data flow', 'Deep dive into one hard part: scaling, consistency or failure', 'Name the trade-offs and what you would do with more time'],
+  Scenario: ['Clarify the impact: who is affected and how badly', 'Contain it first: stop the damage before finding the cause', 'Form hypotheses and test the cheapest one first', 'Decide the fix and how you will verify it', 'Prevent a repeat: tests, alerts, or a design change'],
+  Troubleshooting: ['Describe the symptom with numbers: when it started, who sees it', 'Check what changed recently: deploys, config, traffic, dependencies', 'Narrow the scope: one region, one service, one customer?', 'Use metrics, logs and traces to test a specific hypothesis', 'Mitigate first, then find the root cause, then write it up'],
+  ML: ['Frame the problem and the business metric it should move', 'Start with a simple baseline and say what it scores', 'Check the data: leakage, imbalance, missing values, time splits', 'Pick a model and justify it against the baseline', 'Evaluate with the right metric and error analysis', 'Plan serving, monitoring and retraining'],
+  Behavioural: ['Situation: one or two sentences of context', 'Task: what you were responsible for', 'Action: what you did, using "I" for your own part', 'Result: a measurable outcome, if possible', 'Reflection: what you would do differently'],
+};
