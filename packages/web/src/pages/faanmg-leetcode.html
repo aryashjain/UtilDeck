@@ -60,6 +60,26 @@
         <p>400 problems most often asked by Meta, Amazon, Apple, Netflix, Microsoft, Google, LinkedIn, Intuit, Uber and 8 more companies. Tick off what you have solved; your progress is saved in this browser.</p>
       </div>
 
+      <div class="fq-random-bar">
+        <button class="btn btn-primary" id="randomBtn" type="button">🎲 Pick a random question</button>
+      </div>
+
+      <div class="fq-random-card" id="randomCard" hidden aria-live="polite">
+        <div class="fq-random-top">
+          <span class="fq-random-label">Random pick</span>
+          <button class="fq-random-close" id="randomClose" type="button" aria-label="Close random question">×</button>
+        </div>
+        <h3 class="fq-random-title" id="randomTitle"></h3>
+        <div class="fq-random-meta" id="randomMeta"></div>
+        <div class="fq-random-companies" id="randomCompanies"></div>
+        <p class="fq-random-topics" id="randomTopics"></p>
+        <div class="fq-random-actions">
+          <a class="btn btn-secondary" id="randomOpen" target="_blank" rel="noopener">Open on LeetCode ↗</a>
+          <button class="btn btn-secondary" id="randomSolve" type="button">Mark as solved</button>
+          <button class="btn btn-primary" id="randomShuffle" type="button">🔀 Shuffle again</button>
+        </div>
+      </div>
+
       <div class="fq-progress">
         <div>
           <div class="fq-progress-bar" aria-hidden="true"><div class="fq-progress-fill" id="progressFill"></div></div>
@@ -335,6 +355,7 @@
         : 'No questions to show';
       renderPager(totalPages);
       renderStats();
+      renderRandom();
     }
 
     // Keep the active state on the filter buttons in sync with the state
@@ -407,6 +428,54 @@
         saveSolved();
         render();
       }
+    });
+
+    // Random pick card. Picks from the full list, and avoids repeating the current question.
+    let randomItem = null;
+
+    function renderRandom() {
+      const card = $('randomCard');
+      if (!randomItem) {
+        card.hidden = true;
+        return;
+      }
+      const x = randomItem;
+      const isSolved = solved.has(x.s);
+      card.hidden = false;
+      $('randomTitle').textContent = `#${x.rank} ${x.t}`;
+      $('randomMeta').innerHTML = `<span class="fq-diff fq-diff-${DIFF_CLASS[x.d]}">${DIFF_LABEL[x.d]}</span>` +
+        `<span class="fq-random-status">${isSolved ? 'Solved ✓' : 'Not solved yet'}</span>`;
+      $('randomCompanies').innerHTML = companiesHtml(x);
+      $('randomTopics').textContent = `Topics: ${x.k.split(',').map(t => t.trim()).filter(Boolean).join(', ')}`;
+      $('randomOpen').href = `https://leetcode.com/problems/${x.s}/`;
+      $('randomSolve').textContent = isSolved ? 'Mark as unsolved' : 'Mark as solved';
+    }
+
+    function pickRandom() {
+      if (!items.length) return;
+      let next = items[Math.floor(Math.random() * items.length)];
+      if (items.length > 1 && randomItem) {
+        while (next.s === randomItem.s) {
+          next = items[Math.floor(Math.random() * items.length)];
+        }
+      }
+      randomItem = next;
+      renderRandom();
+    }
+
+    $('randomBtn').addEventListener('click', pickRandom);
+    $('randomShuffle').addEventListener('click', pickRandom);
+    $('randomClose').addEventListener('click', () => {
+      randomItem = null;
+      renderRandom();
+    });
+    $('randomSolve').addEventListener('click', () => {
+      if (!randomItem) return;
+      if (solved.has(randomItem.s)) solved.delete(randomItem.s);
+      else solved.add(randomItem.s);
+      saveSolved();
+      render();
+      renderRandom();
     });
 
     buildCompanyFilters();

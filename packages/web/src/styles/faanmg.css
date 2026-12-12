@@ -414,3 +414,88 @@ html.dark-mode .fq-co-Snap { color: #fde047; }
     min-width: 100%;
   }
 }
+
+/* Random question pick */
+.fq-random-bar {
+  margin: 1rem 0 0;
+}
+
+.fq-random-card {
+  margin: 1rem 0 0;
+  padding: 1.1rem 1.25rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-color);
+  border-radius: 0.8rem;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12), var(--shadow);
+  animation: fq-random-in 0.25s ease;
+}
+
+.fq-random-card[hidden] {
+  display: none;
+}
+
+@keyframes fq-random-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.fq-random-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fq-random-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-color);
+}
+
+.fq-random-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.25rem;
+}
+
+.fq-random-title {
+  margin: 0.4rem 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.fq-random-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.fq-random-status {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.fq-random-companies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.7rem 0 0.4rem;
+}
+
+.fq-random-topics {
+  margin: 0 0 0.9rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.fq-random-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
