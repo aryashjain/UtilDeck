@@ -192,6 +192,7 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "FAANMG LeetCode Questions", "description": "400 LeetCode problems most asked by Meta, Amazon, Apple, Netflix, Microsoft, Google, LinkedIn, Intuit and other top companies, with company tags and a solved tracker.", "url": "https://utildeck.bot747.workers.dev/pages/faanmg-leetcode.html", "isPartOf": {"@type": "WebSite", "name": "UtilDeck", "url": "https://utildeck.bot747.workers.dev/"}}</script>
   <script type="module">
     import { QUESTIONS, COMPANIES } from '../scripts/faanmg-questions.js';
+    import { GOOGLE_QUESTIONS } from '../scripts/google-questions.js';
     import { initNav } from '../scripts/nav.js';
     import { initTheme } from '../scripts/utils.js';
 
@@ -210,6 +211,19 @@
       rank: i + 1,
       total: Object.values(q.c).reduce((sum, f) => sum + f, 0),
     }));
+
+    // Google's own full list (every problem in the Google "All" file). Shown when Google is selected.
+    const GOOGLE_ITEMS = GOOGLE_QUESTIONS.map(([s, t, d, k, f], i) => ({
+      s, t, d, k,
+      c: { Google: f },
+      rank: i + 1,
+      total: f,
+    }));
+
+    // The list the table, stats and random pick work from
+    function sourceItems() {
+      return state.company === 'Google' ? GOOGLE_ITEMS : items;
+    }
 
     const $ = id => document.getElementById(id);
     const rowsEl = $('questionRows');
@@ -251,7 +265,7 @@
     // Company filter buttons, with the number of questions each company has in the list
     function buildCompanyFilters() {
       const buttons = COMPANIES.map(co => {
-        const count = items.filter(x => co.id in x.c).length;
+        const count = co.id === 'Google' ? GOOGLE_ITEMS.length : items.filter(x => co.id in x.c).length;
         return `<button class="btn btn-secondary" data-filter="company" data-value="${esc(co.id)}" aria-pressed="false">${esc(co.name)} · ${count}</button>`;
       });
       const all = `<button class="btn btn-secondary active" data-filter="company" data-value="ALL" aria-pressed="true">All companies</button>`;
@@ -260,7 +274,7 @@
 
     function applyFilters() {
       const q = state.query.trim().toLowerCase();
-      const list = items.filter(x => {
+      const list = sourceItems().filter(x => {
         if (state.diff !== 'ALL' && x.d !== state.diff) return false;
         if (state.company !== 'ALL' && !(state.company in x.c)) return false;
         if (state.status === 'SOLVED' && !solved.has(x.s)) return false;
@@ -306,15 +320,16 @@
     }
 
     function renderStats() {
-      const solvedCount = items.filter(x => solved.has(x.s)).length;
-      const pct = Math.round((solvedCount / TOTAL) * 100);
+      const src = sourceItems();
+      const solvedCount = src.filter(x => solved.has(x.s)).length;
+      const pct = src.length ? Math.round((solvedCount / src.length) * 100) : 0;
       $('solvedCount').textContent = solvedCount;
-      $('totalCount').textContent = TOTAL;
+      $('totalCount').textContent = src.length;
       $('solvedPct').textContent = pct;
       $('progressFill').style.width = pct + '%';
 
       $('diffCounts').innerHTML = ['E', 'M', 'H'].map(d => {
-        const all = items.filter(x => x.d === d);
+        const all = src.filter(x => x.d === d);
         const done = all.filter(x => solved.has(x.s)).length;
         return `<span class="fq-count">${DIFF_LABEL[d]} ${done}/${all.length}</span>`;
       }).join('');
@@ -350,8 +365,9 @@
 
       rowsEl.innerHTML = pageItems.map(rowHtml).join('');
       $('emptyState').hidden = list.length > 0;
+      const scope = state.company === 'Google' ? "Google's full list · " : '';
       $('resultSummary').textContent = list.length
-        ? `Showing ${start + 1}–${start + pageItems.length} of ${list.length} questions`
+        ? `${scope}Showing ${start + 1}–${start + pageItems.length} of ${list.length} questions`
         : 'No questions to show';
       renderPager(totalPages);
       renderStats();
@@ -452,11 +468,12 @@
     }
 
     function pickRandom() {
-      if (!items.length) return;
-      let next = items[Math.floor(Math.random() * items.length)];
-      if (items.length > 1 && randomItem) {
+      const src = sourceItems();
+      if (!src.length) return;
+      let next = src[Math.floor(Math.random() * src.length)];
+      if (src.length > 1 && randomItem) {
         while (next.s === randomItem.s) {
-          next = items[Math.floor(Math.random() * items.length)];
+          next = src[Math.floor(Math.random() * src.length)];
         }
       }
       randomItem = next;
