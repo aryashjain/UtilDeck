@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YAML Compare: Find Differences Between Two YAML Files | UtilDeck</title>
+  <meta name="description" content="Compare two YAML files and see every added, removed and changed value with its exact path. Free YAML diff tool for Kubernetes, Docker Compose and CI configs.">
+  <meta name="keywords" content="yaml compare, yaml diff, compare yaml, yaml difference, kubernetes yaml diff, docker compose diff, find yaml changes, free developer tool">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://utildeck.bot747.workers.dev/pages/yaml-compare.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="UtilDeck">
+  <meta property="og:title" content="YAML Compare: Find Differences Between Two YAML Files | UtilDeck">
+  <meta property="og:description" content="Compare two YAML files and see every added, removed and changed value with its exact path. Free YAML diff tool.">
+  <meta property="og:url" content="https://utildeck.bot747.workers.dev/pages/yaml-compare.html">
+  <meta property="og:image" content="https://utildeck.bot747.workers.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="YAML Compare: Find Differences Between Two YAML Files | UtilDeck">
+  <meta name="twitter:description" content="Compare two YAML files and see every added, removed and changed value with its exact path. Free YAML diff tool.">
+  <script>
+    // Apply the saved theme before the page is first drawn, so it never flashes light
+    (function () {
+      var saved = localStorage.getItem('toolkit_theme');
+      var dark = saved === 'dark' || (saved === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark-mode');
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="../assets/light-icon64.png">
+  <link rel="apple-touch-icon" href="../assets/light-icon180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/main.css">
+  <script src="../assets/vendor/yaml.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1842686497509208"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <img class="brand-logo" src="../assets/light-icon64.png" alt="" width="36" height="36">
+        <div class="brand-text">
+          <h1>UtilDeck</h1>
+          <span class="brand-tagline">Your everyday toolkit</span>
+        </div>
+      </div>
+      <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode"></button>
+    </div>
+  </header>
+
+  <nav class="tool-nav" id="toolNav"></nav>
+
+  <main class="container">
+    <section class="editor-section">
+      <h2>YAML Compare</h2>
+      <p class="tool-description">
+        Paste two YAML documents. We list every value that differs, with its exact path (such as <code>$.spec.replicas</code>), and show the changed lines of the normalised document. Key order and comments don't count as differences.
+      </p>
+
+      <div class="split-layout" style="height: auto;">
+        <div class="split-input">
+          <div class="split-input-pair">
+            <label for="left">Original YAML</label>
+            <textarea id="left" class="output-box" style="min-height: 200px; height: 200px;" spellcheck="false" placeholder="name: Ana&#10;tags:&#10;  - a&#10;  - b"></textarea>
+          </div>
+        </div>
+        <div class="split-input">
+          <div class="split-input-pair">
+            <label for="right">Changed YAML</label>
+            <textarea id="right" class="output-box" style="min-height: 200px; height: 200px;" spellcheck="false" placeholder="name: Ana&#10;tags:&#10;  - a&#10;  - c"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-row" style="margin-top: 1rem;">
+        <button id="compareBtn" class="btn btn-primary">Compare</button>
+      </div>
+      <p id="status" class="status" aria-live="polite"></p>
+
+      <section id="differences" hidden>
+        <div class="summary" id="summary" aria-live="polite"></div>
+        <div class="control-row" style="margin-bottom: 0.5rem;">
+          <button id="copyReportBtn" class="btn btn-secondary">Copy report</button>
+        </div>
+        <h3 class="related-title">Values that differ</h3>
+        <div id="keyList" class="key-panel"></div>
+        <div class="diff-table-wrap">
+          <table class="diff-table">
+            <thead><tr><th>Path</th><th>Change</th><th>Original</th><th>Changed</th></tr></thead>
+            <tbody id="diffRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="lineSection" hidden>
+        <h3 class="related-title">Changed lines (formatted, keys sorted)</h3>
+        <pre class="line-diff" id="lineDiff"></pre>
+      </section>
+    </section>
+
+    <section class="seo-guide" aria-labelledby="guide-yaml-compare">
+      <h2 id="guide-yaml-compare">How to use YAML Compare</h2>
+      <ol class="guide-steps"><li>Paste the original YAML in the left box and the changed YAML in the right box.</li><li>Read the list of values that differ, with the exact path of each one.</li><li>Use the changed lines below to see the difference in the normalised document.</li></ol><div class="faq"><div class="faq-item"><h3>How do I compare two Kubernetes or Docker Compose files?</h3><p>Paste the old manifest on the left and the new one on the right. The differences appear as you type, so you can see exactly which replica count, image or environment variable changed.</p></div><div class="faq-item"><h3>Do comments and key order matter?</h3><p>No. Comments are ignored, and keys are compared by name, so reordering keys is not reported as a change.</p></div><div class="faq-item"><h3>Does YAML anchors and aliases work?</h3><p>Yes. Anchors and aliases are resolved before the comparison, so the values they point to are compared.</p></div></div><h3 class="related-title">Related tools</h3>
+      <ul class="related-tools"><li><a href="yaml-json-converter.html">YAML and JSON Converter</a></li><li><a href="json-compare.html">JSON Compare</a></li></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-made">Made with <span aria-label="love">❤️</span> by <strong>Aryash</strong></p>
+      <div class="footer-links">
+        <a href="https://x.com/Aaryash747" target="_blank" rel="noopener">@Aaryash747</a>
+        <a href="mailto:aryashjain747@gmail.com">aryashjain747@gmail.com</a>
+        <a href="https://aryashjain.github.io/Portfolio/" target="_blank" rel="noopener">Portfolio</a>
+        <a href="https://buymeacoffee.com/aryashenun" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+        <a href="https://buymeachai.in/aryashjain" target="_blank" rel="noopener">☕ Buy me a chai</a>
+        <a href="https://chromewebstore.google.com/detail/nndonefcldbdjachljmhpohahgigcfma?utm_source=item-share-cb" target="_blank" rel="noopener">🧩 Get the extension</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "YAML Compare", "description": "Compare two YAML documents. See each changed value by path and the changed lines.", "url": "https://utildeck.bot747.workers.dev/pages/yaml-compare.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires a modern web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do comments and key order matter?", "acceptedAnswer": {"@type": "Answer", "text": "No. Comments are ignored, and keys are compared by name, so reordering keys is not reported as a change."}}, {"@type": "Question", "name": "Does YAML anchors and aliases work?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Anchors and aliases are resolved before the comparison, so the values they point to are compared."}}]}]}</script>
+  <script type="module">
+    import { initTheme } from '../scripts/utils.js';
+    import { initNav } from '../scripts/nav.js';
+    import { diffJson, canonicalLines, lineDiff, summarize } from '../scripts/json-compare.js';
+    import { parseYamlPair, formatYamlReport } from '../scripts/yaml-compare.js';
+    import { copyText } from '../scripts/utils.js';
+
+    initNav();
+    initTheme(document.getElementById('themeToggle'));
+
+    const left = document.getElementById('left');
+    const right = document.getElementById('right');
+    const status = document.getElementById('status');
+    const differences = document.getElementById('differences');
+    const diffRows = document.getElementById('diffRows');
+    const lineSection = document.getElementById('lineSection');
+    const lineDiffEl = document.getElementById('lineDiff');
+
+    const MAX_LINES = 2000;
+    const snippet = value => {
+      if (value === undefined) return '(missing)';
+      const text = JSON.stringify(value);
+      return text.length > 120 ? text.slice(0, 117) + '...' : text;
+    };
+    const escapeHtml = text => text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+    function compare() {
+      if (!left.value.trim() && !right.value.trim()) {
+        status.textContent = 'Paste two YAML documents to compare.';
+        status.classList.remove('error');
+        differences.hidden = true;
+        lineSection.hidden = true;
+        return;
+      }
+
+      const pair = parseYamlPair(left.value, right.value);
+      if (pair.error) {
+        const which = pair.side === 'left' ? 'Original' : 'Changed';
+        const where = pair.line ? ` on line ${pair.line}` : '';
+        const detail = pair.hint ? ` ${pair.hint} Check: ${pair.snippet}` : ` ${pair.error}`;
+        status.textContent = `${which} YAML is not valid${where}.${detail}`;
+        status.classList.add('error');
+        differences.hidden = true;
+        lineSection.hidden = true;
+        return;
+      }
+
+      const diffs = diffJson(pair.left, pair.right);
+      const s = summarize(diffs);
+      currentDiffs = diffs;
+      summaryEl.innerHTML = `
+        <button type="button" class="summary-chip" data-kind="all" aria-pressed="${filterKind === 'all'}"><strong>${s.total}</strong> total</button>
+        <button type="button" class="summary-chip added" data-kind="added" aria-pressed="${filterKind === 'added'}"><strong>${s.added}</strong> added</button>
+        <button type="button" class="summary-chip removed" data-kind="removed" aria-pressed="${filterKind === 'removed'}"><strong>${s.removed}</strong> removed</button>
+        <button type="button" class="summary-chip changed" data-kind="changed" aria-pressed="${filterKind === 'changed'}"><strong>${s.changed}</strong> modified</button>`;
+      lastReport = formatYamlReport(diffs);
+      if (diffs.length === 0) {
+        status.textContent = 'The two YAML documents are identical.';
+        status.classList.remove('error');
+      } else {
+        status.textContent = `${diffs.length} difference${diffs.length === 1 ? '' : 's'} found.`;
+        status.classList.remove('error');
+      }
+
+      renderRows();
+      differences.hidden = diffs.length === 0;
+
+      const leftLines = canonicalLines(pair.left);
+      const rightLines = canonicalLines(pair.right);
+      if (leftLines.length > MAX_LINES || rightLines.length > MAX_LINES) {
+        lineDiffEl.textContent = `Line view is limited to ${MAX_LINES} lines per document. The value list above is complete.`;
+      } else {
+        const ops = lineDiff(leftLines, rightLines);
+        const changed = ops.filter(o => o.type !== 'same');
+        lineDiffEl.innerHTML = changed.length === 0
+          ? 'No line differences.'
+          : ops.filter(o => o.type !== 'same')
+              .map(o => `<span class="line-${o.type}">${o.type === 'added' ? '+' : '-'} ${escapeHtml(o.text)}</span>`)
+              .join('');
+      }
+      lineSection.hidden = false;
+    }
+
+    const summaryEl = document.getElementById('summary');
+    const copyReportBtn = document.getElementById('copyReportBtn');
+    const keyList = document.getElementById('keyList');
+    let lastReport = '';
+    let currentDiffs = [];
+    let filterKind = 'all';
+
+    const LABELS = { added: 'Added keys', removed: 'Removed keys', changed: 'Modified keys' };
+
+    // Shows the rows for the chosen kind, and lists their paths below the table
+    function renderRows() {
+      const shown = filterKind === 'all' ? currentDiffs : currentDiffs.filter(d => d.kind === filterKind);
+      diffRows.innerHTML = shown.map(d => `
+        <tr class="row-${d.kind}">
+          <td><code>${escapeHtml(d.path)}</code></td>
+          <td>${d.kind === 'changed' ? 'modified' : d.kind}</td>
+          <td><code>${escapeHtml(snippet(d.left))}</code></td>
+          <td><code>${escapeHtml(snippet(d.right))}</code></td>
+        </tr>`).join('');
+      if (filterKind === 'all') {
+        keyList.innerHTML = '';
+      } else {
+        keyList.innerHTML = `<h4>${LABELS[filterKind]} (${shown.length})</h4>` +
+          (shown.length
+            ? `<ul class="key-list">${shown.map(d => `<li><code>${escapeHtml(d.path)}</code></li>`).join('')}</ul>`
+            : '<p class="tool-description">None.</p>');
+      }
+      summaryEl.querySelectorAll('.summary-chip').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.kind === filterKind));
+      });
+    }
+
+    // Clicking a count shows only those differences. Clicking it again shows everything.
+    summaryEl.addEventListener('click', e => {
+      const chip = e.target.closest('.summary-chip');
+      if (!chip) return;
+      const kind = chip.dataset.kind;
+      filterKind = filterKind === kind ? 'all' : kind;
+      renderRows();
+    });
+
+    document.getElementById('compareBtn').addEventListener('click', compare);
+    copyReportBtn.addEventListener('click', () => copyText(lastReport, copyReportBtn));
+    left.addEventListener('input', compare);
+    right.addEventListener('input', compare);
+
+  </script>
+</body>
+</html>

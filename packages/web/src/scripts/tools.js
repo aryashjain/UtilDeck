@@ -93,6 +93,15 @@ export const TOOLS = [
     keywords: ['compare', 'difference', 'changes', 'diff'],
   },
   {
+    name: 'YAML Compare',
+    path: 'pages/yaml-compare.html',
+    icon: '🔀',
+    category: 'developer',
+    textCard: true,
+    description: 'Compare two YAML files and see every changed value by path. Good for Kubernetes, Docker Compose and CI configs.',
+    keywords: ['yaml', 'compare', 'diff', 'difference', 'kubernetes', 'docker compose', 'helm', 'config', 'changes', 'yml'],
+  },
+  {
     name: 'JSON Compare',
     path: 'pages/json-compare.html',
     icon: '⚖️',
