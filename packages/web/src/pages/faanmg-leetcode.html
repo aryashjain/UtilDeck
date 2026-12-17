@@ -193,6 +193,7 @@
   <script type="module">
     import { QUESTIONS, COMPANIES } from '../scripts/faanmg-questions.js';
     import { GOOGLE_QUESTIONS } from '../scripts/google-questions.js';
+    import { GFG_GOOGLE_QUESTIONS } from '../scripts/gfg-google-questions.js';
     import { initNav } from '../scripts/nav.js';
     import { initTheme } from '../scripts/utils.js';
 
@@ -220,9 +221,23 @@
       total: f,
     }));
 
+    // GeeksforGeeks' Google SDE sheet. Title, practice link and sheet topic only; no difficulty is published on the sheet.
+    const GFG_ITEMS = GFG_GOOGLE_QUESTIONS.map(([url, t, topic], i) => ({
+      s: url,
+      url,
+      t,
+      d: '',
+      k: topic,
+      c: {},
+      rank: i + 1,
+      total: 0,
+    }));
+
     // The list the table, stats and random pick work from
     function sourceItems() {
-      return state.company === 'Google' ? GOOGLE_ITEMS : items;
+      if (state.company === 'Google') return GOOGLE_ITEMS;
+      if (state.company === 'GFG') return GFG_ITEMS;
+      return items;
     }
 
     const $ = id => document.getElementById(id);
@@ -269,7 +284,8 @@
         return `<button class="btn btn-secondary" data-filter="company" data-value="${esc(co.id)}" aria-pressed="false">${esc(co.name)} · ${count}</button>`;
       });
       const all = `<button class="btn btn-secondary active" data-filter="company" data-value="ALL" aria-pressed="true">All companies</button>`;
-      companyFiltersEl.insertAdjacentHTML('beforeend', all + buttons.join(''));
+      const gfg = `<button class="btn btn-secondary" data-filter="company" data-value="GFG" aria-pressed="false">GFG Google sheet · ${GFG_ITEMS.length}</button>`;
+      companyFiltersEl.insertAdjacentHTML('beforeend', all + buttons.join('') + gfg);
     }
 
     function applyFilters() {
@@ -312,8 +328,8 @@
           <label class="fq-tick"><input type="checkbox" data-slug="${esc(x.s)}" ${isSolved ? 'checked' : ''} aria-label="Mark ${esc(x.t)} as solved"></label>
         </td>
         <td class="fq-col-num fq-num">${x.rank}</td>
-        <td class="fq-title"><a href="https://leetcode.com/problems/${esc(x.s)}/" target="_blank" rel="noopener">${esc(x.t)}</a><span class="fq-ext" aria-hidden="true">↗</span></td>
-        <td class="fq-col-diff"><span class="fq-diff fq-diff-${DIFF_CLASS[x.d]}">${DIFF_LABEL[x.d]}</span></td>
+        <td class="fq-title"><a href="${esc(x.url || `https://leetcode.com/problems/${x.s}/`)}" target="_blank" rel="noopener">${esc(x.t)}</a><span class="fq-ext" aria-hidden="true">↗</span></td>
+        <td class="fq-col-diff">${x.d ? `<span class="fq-diff fq-diff-${DIFF_CLASS[x.d]}">${DIFF_LABEL[x.d]}</span>` : '<span class="fq-diff-none">—</span>'}</td>
         <td><div class="fq-companies">${companiesHtml(x)}</div></td>
         <td class="fq-col-topics fq-topics">${topicsHtml(x)}</td>
       </tr>`;
@@ -328,7 +344,7 @@
       $('solvedPct').textContent = pct;
       $('progressFill').style.width = pct + '%';
 
-      $('diffCounts').innerHTML = ['E', 'M', 'H'].map(d => {
+      $('diffCounts').innerHTML = state.company === 'GFG' ? '' : ['E', 'M', 'H'].map(d => {
         const all = src.filter(x => x.d === d);
         const done = all.filter(x => solved.has(x.s)).length;
         return `<span class="fq-count">${DIFF_LABEL[d]} ${done}/${all.length}</span>`;
@@ -365,7 +381,7 @@
 
       rowsEl.innerHTML = pageItems.map(rowHtml).join('');
       $('emptyState').hidden = list.length > 0;
-      const scope = state.company === 'Google' ? "Google's full list · " : '';
+      const scope = state.company === 'Google' ? "Google's full list · " : state.company === 'GFG' ? 'GFG Google sheet · ' : '';
       $('resultSummary').textContent = list.length
         ? `${scope}Showing ${start + 1}–${start + pageItems.length} of ${list.length} questions`
         : 'No questions to show';
@@ -459,11 +475,12 @@
       const isSolved = solved.has(x.s);
       card.hidden = false;
       $('randomTitle').textContent = `#${x.rank} ${x.t}`;
-      $('randomMeta').innerHTML = `<span class="fq-diff fq-diff-${DIFF_CLASS[x.d]}">${DIFF_LABEL[x.d]}</span>` +
+      $('randomMeta').innerHTML = (x.d ? `<span class="fq-diff fq-diff-${DIFF_CLASS[x.d]}">${DIFF_LABEL[x.d]}</span>` : '') +
         `<span class="fq-random-status">${isSolved ? 'Solved ✓' : 'Not solved yet'}</span>`;
       $('randomCompanies').innerHTML = companiesHtml(x);
       $('randomTopics').textContent = `Topics: ${x.k.split(',').map(t => t.trim()).filter(Boolean).join(', ')}`;
-      $('randomOpen').href = `https://leetcode.com/problems/${x.s}/`;
+      $('randomOpen').href = x.url || `https://leetcode.com/problems/${x.s}/`;
+      $('randomOpen').textContent = x.url ? 'Open on GeeksforGeeks ↗' : 'Open on LeetCode ↗';
       $('randomSolve').textContent = isSolved ? 'Mark as unsolved' : 'Mark as solved';
     }
 

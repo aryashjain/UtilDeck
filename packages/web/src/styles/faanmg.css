@@ -499,3 +499,8 @@ html.dark-mode .fq-co-Snap { color: #fde047; }
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* No published difficulty (GFG sheet rows) */
+.fq-diff-none {
+  color: var(--text-secondary);
+}
