@@ -12,19 +12,61 @@
   color: var(--accent-color);
 }
 
+/* Sketch section inside the notepad */
+.sketch-panel {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.75rem;
+}
+
+.sketch-panel > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.4rem 0;
+  list-style: none;
+}
+
+.sketch-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sketch-panel > summary::before {
+  content: '▸ ';
+  color: var(--text-secondary);
+}
+
+.sketch-panel[open] > summary::before {
+  content: '▾ ';
+}
+
 /* Focus bar: only shown in focus mode */
 .focus-bar {
   display: none;
 }
 
-/* ---------- Focus mode ---------- */
+/* ---------- Focus mode: covers the whole screen ---------- */
 body.focus-mode header,
 body.focus-mode .tool-nav,
 body.focus-mode .seo-guide,
 body.focus-mode .site-footer,
 body.focus-mode .tabs,
-body.focus-mode .tab-content:not(#editor):not(#drawing) {
+body.focus-mode .tab-content:not(#editor) {
   display: none !important;
+}
+
+body.focus-mode main.container {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  background: var(--bg-primary);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 body.focus-mode .focus-bar {
@@ -32,65 +74,90 @@ body.focus-mode .focus-bar {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.6rem 0.75rem;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--bg-primary);
+  padding: 0.6rem 1rem;
   border-bottom: 1px solid var(--border-color);
-}
-
-body.focus-mode .focus-bar [data-focus-tab] {
-  opacity: 0.75;
-}
-
-body.focus-mode .focus-bar [data-focus-tab].is-active {
-  opacity: 1;
-  border-color: var(--accent-color);
-  color: var(--accent-color);
+  background: var(--bg-primary);
+  flex: 0 0 auto;
 }
 
 body.focus-mode .focus-bar #focusExit {
   margin-left: auto;
 }
 
-body.focus-mode main.container {
-  max-width: 100%;
-  width: 100%;
-  padding: 0;
-  margin: 0;
-}
-
 body.focus-mode .editor-section {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   border-radius: 0;
   box-shadow: none;
   background: var(--bg-primary);
   padding: 0;
-  min-height: 100vh;
+}
+
+body.focus-mode #editor {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 1rem;
+  overflow: hidden;
 }
 
 body.focus-mode #notepad {
-  height: calc(100vh - 110px);
-  min-height: 320px;
+  flex: 1 1 45%;
+  min-height: 160px;
+  height: auto;
   border: none;
   border-radius: 0;
   font-size: 1.1rem;
   line-height: 1.7;
+  width: 100%;
   max-width: 980px;
   margin: 0 auto;
-  display: block;
-  padding: 2rem 1.5rem;
+  padding: 1.5rem 1rem;
 }
 
 body.focus-mode .editor-toolbar {
   max-width: 980px;
+  width: 100%;
   margin: 0 auto;
-  padding: 0 1.5rem 1.5rem;
+  padding: 0.5rem 0 0.75rem;
+  flex: 0 0 auto;
+}
+
+body.focus-mode .sketch-panel {
+  flex: 1 1 55%;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0.5rem 0 0.75rem;
+  border-top: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+body.focus-mode .sketch-panel[open] {
+  display: flex;
+}
+
+body.focus-mode .sketch-panel > #whiteboard {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body.focus-mode .wb {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
 }
 
 body.focus-mode .wb-canvas-wrap {
-  height: calc(100vh - 210px);
-  min-height: 360px;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 160px;
   border-radius: 0;
   border: none;
 }
@@ -198,4 +265,80 @@ body.focus-mode .wb-hint {
   body.focus-mode .focus-bar #focusExit {
     margin-left: 0;
   }
+}
+
+/* Inline text box on the board (type straight onto the canvas) */
+.wb-text-input {
+  position: absolute;
+  min-width: 60px;
+  min-height: 1.25em;
+  padding: 0;
+  margin: 0;
+  border: 1px dashed var(--accent-color);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: system-ui, sans-serif;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+  z-index: 2;
+}
+
+/* Dev icons palette */
+.wb-icons {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  max-height: 240px;
+  overflow: auto;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.7rem;
+}
+
+.wb-icon-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.wb-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.4rem;
+}
+
+.wb-icon-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0.3rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.wb-icon-btn img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.wb-icon-btn:hover,
+.wb-icon-btn.is-active {
+  border-color: var(--accent-color);
+}
+
+/* The palette's hidden attribute must win over its grid display */
+.wb-icons[hidden] {
+  display: none;
 }

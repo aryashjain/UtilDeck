@@ -55,15 +55,13 @@
 
   <main class="container">
     <div class="focus-bar" aria-label="Focus mode controls">
-      <button class="btn btn-secondary" type="button" data-focus-tab="editor">✏️ Notepad</button>
-      <button class="btn btn-secondary" type="button" data-focus-tab="drawing">🎨 Drawing</button>
+      <button class="btn btn-secondary" type="button" id="sketchToggle" aria-pressed="true">🎨 Sketch</button>
       <button class="btn btn-secondary" type="button" id="focusExit">Exit focus (Esc)</button>
     </div>
 
     <section class="editor-section">
       <div class="tabs">
         <button class="tab-btn active" data-tab="editor">✏️ Notepad</button>
-        <button class="tab-btn" data-tab="drawing">🎨 Drawing</button>
         <button class="tab-btn" data-tab="stats">📊 Stats</button>
         <button class="tab-btn" data-tab="share">🔗 Share</button>
         <button class="btn btn-secondary focus-toggle" type="button" id="focusBtn" aria-pressed="false">🎯 Focus mode</button>
@@ -76,10 +74,11 @@
           <button id="exportTxtBtn" class="btn btn-secondary">Export (.txt)</button>
           <button id="exportMdBtn" class="btn btn-secondary">Export (.md)</button>
         </div>
-      </div>
 
-      <div class="tab-content" id="drawing">
-        <div id="whiteboard"></div>
+        <details class="sketch-panel" id="sketchPanel" open>
+          <summary>🎨 Sketch</summary>
+          <div id="whiteboard"></div>
+        </details>
       </div>
 
       <div class="tab-content" id="stats">
