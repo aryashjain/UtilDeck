@@ -33,6 +33,7 @@
     })();
   </script>
   <link rel="stylesheet" href="../styles/main.css">
+  <link rel="stylesheet" href="../styles/notepad-tools.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1842686497509208"
      crossorigin="anonymous"></script>
 </head>
@@ -53,11 +54,19 @@
   <nav class="tool-nav" id="toolNav"></nav>
 
   <main class="container">
+    <div class="focus-bar" aria-label="Focus mode controls">
+      <button class="btn btn-secondary" type="button" data-focus-tab="editor">✏️ Notepad</button>
+      <button class="btn btn-secondary" type="button" data-focus-tab="drawing">🎨 Drawing</button>
+      <button class="btn btn-secondary" type="button" id="focusExit">Exit focus (Esc)</button>
+    </div>
+
     <section class="editor-section">
       <div class="tabs">
         <button class="tab-btn active" data-tab="editor">✏️ Notepad</button>
+        <button class="tab-btn" data-tab="drawing">🎨 Drawing</button>
         <button class="tab-btn" data-tab="stats">📊 Stats</button>
         <button class="tab-btn" data-tab="share">🔗 Share</button>
+        <button class="btn btn-secondary focus-toggle" type="button" id="focusBtn" aria-pressed="false">🎯 Focus mode</button>
       </div>
 
       <div class="tab-content active" id="editor">
@@ -67,6 +76,10 @@
           <button id="exportTxtBtn" class="btn btn-secondary">Export (.txt)</button>
           <button id="exportMdBtn" class="btn btn-secondary">Export (.md)</button>
         </div>
+      </div>
+
+      <div class="tab-content" id="drawing">
+        <div id="whiteboard"></div>
       </div>
 
       <div class="tab-content" id="stats">
@@ -134,7 +147,11 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Notepad", "description": "Autosaving notes in your browser, with live stats and shareable links.", "url": "https://utildeck.bot747.workers.dev/pages/notepad.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires a modern web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is my note saved if I close the page?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Notes are saved in your browser, so they stay on this device until you clear them."}}, {"@type": "Question", "name": "Can I protect a shared note with a password?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Tick Password protect before creating the link. Readers must enter the password to see the note."}}]}]}</script>
   <script type="module">
     import { initNav } from '../scripts/nav.js';
+    import { initWhiteboard } from '../scripts/whiteboard.js';
+    import { initFocusMode } from '../scripts/notepad-focus.js';
     initNav();
+    initWhiteboard(document.getElementById('whiteboard'));
+    initFocusMode();
   </script>
   <script type="module" src="../scripts/main.js"></script>
 </body>
