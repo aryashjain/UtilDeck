@@ -55,7 +55,7 @@
 
   <main class="container">
     <div class="focus-bar" aria-label="Focus mode controls">
-      <button class="btn btn-secondary" type="button" id="sketchToggle" aria-pressed="true">🎨 Sketch</button>
+      <button class="btn btn-secondary" type="button" data-draw title="Insert a drawing board at the cursor (Ctrl/⌘+Shift+D)">✏️ Draw here</button>
       <button class="btn btn-secondary" type="button" id="focusExit">Exit focus (Esc)</button>
     </div>
 
@@ -68,17 +68,13 @@
       </div>
 
       <div class="tab-content active" id="editor">
-        <textarea id="notepad" placeholder="Start typing... Your notes are automatically saved to your browser."></textarea>
+        <div class="note-editor" id="noteEditor"></div>
         <div class="editor-toolbar">
+          <button type="button" class="btn btn-secondary" data-draw title="Insert a drawing board at the cursor (Ctrl/⌘+Shift+D)">✏️ Draw here</button>
           <button id="clearBtn" class="btn btn-secondary">Clear</button>
           <button id="exportTxtBtn" class="btn btn-secondary">Export (.txt)</button>
           <button id="exportMdBtn" class="btn btn-secondary">Export (.md)</button>
         </div>
-
-        <details class="sketch-panel" id="sketchPanel" open>
-          <summary>🎨 Sketch</summary>
-          <div id="whiteboard"></div>
-        </details>
       </div>
 
       <div class="tab-content" id="stats">
@@ -146,10 +142,8 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Notepad", "description": "Autosaving notes in your browser, with live stats and shareable links.", "url": "https://utildeck.bot747.workers.dev/pages/notepad.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires a modern web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is my note saved if I close the page?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Notes are saved in your browser, so they stay on this device until you clear them."}}, {"@type": "Question", "name": "Can I protect a shared note with a password?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Tick Password protect before creating the link. Readers must enter the password to see the note."}}]}]}</script>
   <script type="module">
     import { initNav } from '../scripts/nav.js';
-    import { initWhiteboard } from '../scripts/whiteboard.js';
     import { initFocusMode } from '../scripts/notepad-focus.js';
     initNav();
-    initWhiteboard(document.getElementById('whiteboard'));
     initFocusMode();
   </script>
   <script type="module" src="../scripts/main.js"></script>

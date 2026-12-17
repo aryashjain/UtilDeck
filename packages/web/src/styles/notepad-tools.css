@@ -1,4 +1,5 @@
-/* Notepad extras: focus mode and the drawing board. Builds on main.css variables and .btn classes. */
+/* Notepad extras: the block note (text with inline drawings), focus mode and the drawing board.
+   Builds on main.css variables and .btn classes. */
 
 /* Tab bar: push the focus toggle to the right */
 .tabs .focus-toggle {
@@ -12,31 +13,62 @@
   color: var(--accent-color);
 }
 
-/* Sketch section inside the notepad */
-.sketch-panel {
-  margin-top: 1.25rem;
-  border-top: 1px solid var(--border-color);
-  padding-top: 0.75rem;
+/* ---------- Block note: text you type, drawings placed inline ---------- */
+.note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
-.sketch-panel > summary {
-  cursor: pointer;
-  font-weight: 600;
-  padding: 0.4rem 0;
-  list-style: none;
+.nb-text {
+  display: block;
+  width: 100%;
+  min-height: 2.2em;
+  padding: 0.35rem 0.1rem;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.7;
+  resize: none;
+  overflow: hidden;
 }
 
-.sketch-panel > summary::-webkit-details-marker {
-  display: none;
-}
-
-.sketch-panel > summary::before {
-  content: '▸ ';
+.nb-text::placeholder {
   color: var(--text-secondary);
 }
 
-.sketch-panel[open] > summary::before {
-  content: '▾ ';
+.nb-draw {
+  margin: 0.6rem 0;
+  border: 1px solid var(--border-color);
+  border-radius: 0.7rem;
+  padding: 0.5rem;
+  background: var(--bg-secondary);
+}
+
+.nb-draw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.2rem 0.4rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.nb-draw-remove {
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.nb-draw-remove:hover {
+  color: var(--text-primary);
 }
 
 /* Focus bar: only shown in focus mode */
@@ -95,27 +127,30 @@ body.focus-mode .editor-section {
   padding: 0;
 }
 
+/* The whole note scrolls in focus mode, drawings included */
 body.focus-mode #editor {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 0 1rem;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
-body.focus-mode #notepad {
-  flex: 1 1 45%;
-  min-height: 160px;
-  height: auto;
-  border: none;
-  border-radius: 0;
-  font-size: 1.1rem;
-  line-height: 1.7;
+body.focus-mode .note-editor {
   width: 100%;
   max-width: 980px;
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: 1.25rem 0 2rem;
+  font-size: 1.1rem;
+}
+
+body.focus-mode .nb-text {
+  font-size: 1.1rem;
+}
+
+body.focus-mode .nb-draw .wb-canvas-wrap {
+  height: 60vh;
 }
 
 body.focus-mode .editor-toolbar {
@@ -124,46 +159,6 @@ body.focus-mode .editor-toolbar {
   margin: 0 auto;
   padding: 0.5rem 0 0.75rem;
   flex: 0 0 auto;
-}
-
-body.focus-mode .sketch-panel {
-  flex: 1 1 55%;
-  min-height: 240px;
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0.5rem 0 0.75rem;
-  border-top: 1px solid var(--border-color);
-  overflow: hidden;
-}
-
-body.focus-mode .sketch-panel[open] {
-  display: flex;
-}
-
-body.focus-mode .sketch-panel > #whiteboard {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-body.focus-mode .wb {
-  flex: 1 1 auto;
-  min-height: 0;
-  height: 100%;
-}
-
-body.focus-mode .wb-canvas-wrap {
-  flex: 1 1 auto;
-  height: auto;
-  min-height: 160px;
-  border-radius: 0;
-  border: none;
-}
-
-body.focus-mode .wb-hint {
-  display: none;
 }
 
 /* ---------- Drawing board ---------- */
@@ -221,6 +216,11 @@ body.focus-mode .wb-hint {
   font-weight: 600;
 }
 
+.wb-zoom-label {
+  min-width: 3.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .wb-swatch {
   width: 1.5rem;
   height: 1.5rem;
@@ -245,6 +245,11 @@ body.focus-mode .wb-hint {
   background: var(--bg-primary);
 }
 
+/* Inline boards inside the note are shorter than a standalone board */
+.wb-compact .wb-canvas-wrap {
+  height: 320px;
+}
+
 .wb-canvas {
   display: block;
   touch-action: none;
@@ -257,9 +262,17 @@ body.focus-mode .wb-hint {
   color: var(--text-secondary);
 }
 
+.wb-compact .wb-hint {
+  display: none;
+}
+
 @media (max-width: 640px) {
   .wb-canvas-wrap {
     height: 380px;
+  }
+
+  .wb-compact .wb-canvas-wrap {
+    height: 280px;
   }
 
   body.focus-mode .focus-bar #focusExit {

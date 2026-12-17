@@ -1,10 +1,12 @@
 import { NOTES_API, NOTES_UNAVAILABLE, NOTE_LIFETIME_HOURS } from './config.js';
 import { copyText, readJson, syncBrandIcons } from './utils.js';
+import { createNoteEditor } from './note-editor.js';
 
-const NOTEPAD_KEY = 'toolkit_notepad_content';
 const THEME_KEY = 'toolkit_theme';
 
-const notepad = document.getElementById('notepad');
+// The note saves itself (text and drawings) in this browser. It behaves like a textarea for the rest of this file.
+const notepad = createNoteEditor(document.getElementById('noteEditor'));
+const drawButtons = document.querySelectorAll('[data-draw]');
 const themeToggle = document.getElementById('themeToggle');
 const clearBtn = document.getElementById('clearBtn');
 const exportTxtBtn = document.getElementById('exportTxtBtn');
@@ -31,24 +33,9 @@ themeToggle.addEventListener('click', () => {
   syncBrandIcons();
 });
 
-// Load saved notepad content
-function loadNotepad() {
-  const saved = localStorage.getItem(NOTEPAD_KEY);
-  if (saved) {
-    notepad.value = saved;
-    updateStats();
-  }
-}
+notepad.addEventListener('input', updateStats);
 
-// Save notepad content
-function saveNotepad() {
-  localStorage.setItem(NOTEPAD_KEY, notepad.value);
-}
-
-notepad.addEventListener('input', () => {
-  saveNotepad();
-  updateStats();
-});
+drawButtons.forEach(btn => btn.addEventListener('click', () => notepad.insertDrawing()));
 
 // Calculate and update stats
 function updateStats() {
@@ -67,9 +54,8 @@ function updateStats() {
 
 // Clear notepad
 clearBtn.addEventListener('click', () => {
-  if (notepad.value && confirm('Are you sure? This will clear all content.')) {
+  if (!notepad.isEmpty && confirm('Are you sure? This will clear all content, including drawings.')) {
     notepad.value = '';
-    saveNotepad();
     updateStats();
   }
 });
@@ -175,5 +161,5 @@ copyLinkBtn.addEventListener('click', () => copyText(shareLinkInput.value, copyL
 // Initialize on load
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
-  loadNotepad();
+  updateStats();
 });

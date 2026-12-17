@@ -1,12 +1,15 @@
-// A small Excalidraw-style whiteboard: pen, shapes, inline text, dev icons, eraser,
-// undo/redo and PNG export. Shapes are plain objects, so undo, redo and saving stay simple.
+// An Excalidraw-style infinite whiteboard: pen, shapes, inline text, dev icons, eraser,
+// pan and zoom, undo/redo and PNG export. Shapes live in world coordinates and are plain
+// objects, so undo, redo and saving stay simple. The view (pan and zoom) is kept separately.
 
 import { ICON_GROUPS, getIcon } from './dev-icons.js';
 
-const STORAGE_KEY = 'toolkit_whiteboard_v1';
 const MAX_HISTORY = 100;
 const ICON_SIZE = 64;
 const LINE_HEIGHT = 1.25;
+const GRID = 24;
+const MIN_SCALE = 0.1;
+const MAX_SCALE = 4;
 const PALETTE = [
   { id: 'ink', label: 'Ink (follows theme)' },
   { id: '#e03131', label: 'Red' },
@@ -16,6 +19,7 @@ const PALETTE = [
   { id: '#6741d9', label: 'Purple' },
 ];
 const TOOLS = [
+  { id: 'hand', label: '✋', title: 'Pan (or hold Space, or middle-drag)' },
   { id: 'pen', label: '✏️', title: 'Pen (freehand)' },
   { id: 'line', label: '╱', title: 'Line' },
   { id: 'arrow', label: '➚', title: 'Arrow' },
@@ -48,6 +52,10 @@ function resolveColor(color) {
   return color;
 }
 
+function clamp(v, lo, hi) {
+  return Math.min(hi, Math.max(lo, v));
+}
+
 function textSizeFor(width) {
   return 16 + width * 3;
 }
@@ -67,7 +75,7 @@ function bounds(shape) {
   return { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) };
 }
 
-// Size of a text block in canvas pixels
+// Size of a text block in world units
 function textBox(ctx, shape) {
   ctx.save();
   ctx.font = `${shape.size}px system-ui, sans-serif`;
@@ -77,9 +85,23 @@ function textBox(ctx, shape) {
   return { w, h: lines.length * shape.size * LINE_HEIGHT };
 }
 
-// Eraser: is the point on or near this shape?
-function hitTest(shape, x, y, ctx) {
-  const tol = 8 + shape.width;
+// Bounding box of any shape, in world units
+function shapeBounds(ctx, shape) {
+  if (shape.tool === 'text') {
+    const [p] = shape.pts;
+    const { w, h } = textBox(ctx, shape);
+    return { minX: p.x, minY: p.y, maxX: p.x + w, maxY: p.y + h };
+  }
+  if (shape.tool === 'icon') {
+    const [p] = shape.pts;
+    return { minX: p.x, minY: p.y, maxX: p.x + ICON_SIZE, maxY: p.y + ICON_SIZE + 22 };
+  }
+  return bounds(shape);
+}
+
+// Eraser: is the world point on or near this shape? The tolerance is in screen pixels.
+function hitTest(shape, x, y, ctx, scale) {
+  const tol = (8 + shape.width) / scale;
   switch (shape.tool) {
     case 'pen': {
       if (shape.pts.length === 1) return Math.hypot(x - shape.pts[0].x, y - shape.pts[0].y) < tol;
@@ -95,17 +117,8 @@ function hitTest(shape, x, y, ctx) {
       const [a, b] = shape.pts;
       return distToSegment(x, y, a.x, a.y, b.x, b.y) < tol;
     }
-    case 'text': {
-      const [p] = shape.pts;
-      const { w, h } = textBox(ctx, shape);
-      return x >= p.x - tol && x <= p.x + w + tol && y >= p.y - tol && y <= p.y + h + tol;
-    }
-    case 'icon': {
-      const [p] = shape.pts;
-      return x >= p.x - tol && x <= p.x + ICON_SIZE + tol && y >= p.y - tol && y <= p.y + ICON_SIZE + 22 + tol;
-    }
     default: {
-      const b = bounds(shape);
+      const b = shapeBounds(ctx, shape);
       return x >= b.minX - tol && x <= b.maxX + tol && y >= b.minY - tol && y <= b.maxY + tol;
     }
   }
@@ -233,25 +246,60 @@ function drawShape(ctx, shape, onImageLoad) {
   ctx.restore();
 }
 
-function drawGrid(ctx, width, height) {
+// Dots sit on a world-space grid, drawn in screen pixels. Spacing doubles when zoomed out, so dots stay readable.
+function drawGrid(ctx, width, height, view) {
+  let step = GRID;
+  while (step * view.scale < 12) step *= 2;
+  const wx0 = -view.x / view.scale;
+  const wy0 = -view.y / view.scale;
+  const wx1 = (width - view.x) / view.scale;
+  const wy1 = (height - view.y) / view.scale;
   ctx.save();
   ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
-  for (let x = 24; x < width; x += 24) {
-    for (let y = 24; y < height; y += 24) {
-      ctx.fillRect(x, y, 1.5, 1.5);
+  for (let gx = Math.ceil(wx0 / step) * step; gx <= wx1; gx += step) {
+    const sx = gx * view.scale + view.x;
+    for (let gy = Math.ceil(wy0 / step) * step; gy <= wy1; gy += step) {
+      ctx.fillRect(sx, gy * view.scale + view.y, 1.5, 1.5);
     }
   }
   ctx.restore();
 }
 
-export function initWhiteboard(root) {
+// Every board on the page. Only the board the user last touched handles keyboard shortcuts.
+const boards = new Set();
+let activeBoard = null;
+
+document.addEventListener('keydown', e => {
+  if (activeBoard && activeBoard.root.isConnected) activeBoard.handleKey(e);
+});
+
+// Each board tracks its own Space-to-pan state, so every board hears the key release
+document.addEventListener('keyup', e => {
+  for (const b of boards) {
+    if (b.root.isConnected) b.handleKeyUp(e);
+  }
+});
+
+// Ink colour and grid depend on the theme, so every board redraws when dark mode changes
+new MutationObserver(() => {
+  for (const b of boards) {
+    if (!b.root.isConnected) boards.delete(b);
+    else b.refresh();
+  }
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+// options.shapes: starting shapes (world coordinates). options.onChange(shapes): called after every change.
+// options.compact: smaller board.
+export function initWhiteboard(root, options = {}) {
   root.classList.add('wb');
+  if (options.compact) root.classList.add('wb-compact');
   const toolbar = el('div', { class: 'wb-toolbar' });
   const toolRow = el('div', { class: 'wb-group', role: 'group', 'aria-label': 'Tools' });
   const colorRow = el('div', { class: 'wb-group', role: 'group', 'aria-label': 'Colour' });
   const widthRow = el('div', { class: 'wb-group', role: 'group', 'aria-label': 'Stroke width' });
+  const zoomRow = el('div', { class: 'wb-group', role: 'group', 'aria-label': 'Zoom' });
   const actionRow = el('div', { class: 'wb-group', role: 'group', 'aria-label': 'Actions' });
-  toolbar.append(toolRow, colorRow, widthRow, actionRow);
+  toolbar.append(toolRow, colorRow, widthRow, zoomRow, actionRow);
 
   const iconPanel = el('div', { class: 'wb-icons', hidden: '' });
   const status = el('p', { class: 'wb-hint', 'aria-live': 'polite' });
@@ -272,20 +320,20 @@ export function initWhiteboard(root) {
   let editor = null;
   let cssW = 0;
   let cssH = 0;
+  // Screen position = world * scale + (x, y)
+  let view = { x: 0, y: 0, scale: 1 };
+  let spaceDown = false;
+  let panning = null;
+  let zoomBtn = null;
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved)) shapes = saved;
-  } catch {
-    shapes = [];
-  }
+  if (Array.isArray(options.shapes)) shapes = options.shapes.slice();
 
   function save() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(shapes));
-    } catch {
-      // Storage full or disabled. The drawing still works for this visit.
-    }
+    options.onChange?.(shapes);
+  }
+
+  function activate() {
+    activeBoard = instance;
   }
 
   function commit(next) {
@@ -304,9 +352,59 @@ export function initWhiteboard(root) {
     ctx.clearRect(0, 0, cssW, cssH);
     ctx.fillStyle = getComputedStyle(root).getPropertyValue('--bg-primary').trim() || '#ffffff';
     ctx.fillRect(0, 0, cssW, cssH);
-    drawGrid(ctx, cssW, cssH);
+    drawGrid(ctx, cssW, cssH, view);
+    ctx.setTransform(dpr * view.scale, 0, 0, dpr * view.scale, dpr * view.x, dpr * view.y);
     shapes.forEach(s => drawShape(ctx, s, redraw));
     if (draft) drawShape(ctx, draft, redraw);
+  }
+
+  function setView(next) {
+    view = next;
+    updateZoomLabel();
+    positionEditor();
+    redraw();
+  }
+
+  // Zoom by factor, keeping the world point under screen point (sx, sy) fixed
+  function zoomAt(sx, sy, factor) {
+    const scale = clamp(view.scale * factor, MIN_SCALE, MAX_SCALE);
+    const f = scale / view.scale;
+    setView({ scale, x: sx - (sx - view.x) * f, y: sy - (sy - view.y) * f });
+  }
+
+  function zoomCenter(factor) {
+    zoomAt(cssW / 2, cssH / 2, factor);
+  }
+
+  function allBounds() {
+    if (!shapes.length) return null;
+    return shapes.map(s => shapeBounds(ctx, s)).reduce((acc, b) => ({
+      minX: Math.min(acc.minX, b.minX),
+      minY: Math.min(acc.minY, b.minY),
+      maxX: Math.max(acc.maxX, b.maxX),
+      maxY: Math.max(acc.maxY, b.maxY),
+    }));
+  }
+
+  function zoomToFit() {
+    const b = allBounds();
+    if (!b) {
+      setView({ x: 0, y: 0, scale: 1 });
+      return;
+    }
+    const pad = 40;
+    const bw = Math.max(b.maxX - b.minX, 1);
+    const bh = Math.max(b.maxY - b.minY, 1);
+    const scale = clamp(Math.min((cssW - pad * 2) / bw, (cssH - pad * 2) / bh, 1), MIN_SCALE, MAX_SCALE);
+    setView({
+      scale,
+      x: (cssW - bw * scale) / 2 - b.minX * scale,
+      y: (cssH - bh * scale) / 2 - b.minY * scale,
+    });
+  }
+
+  function updateZoomLabel() {
+    if (zoomBtn) zoomBtn.textContent = `${Math.round(view.scale * 100)}%`;
   }
 
   function resize() {
@@ -322,13 +420,17 @@ export function initWhiteboard(root) {
     positionEditor();
   }
 
+  // Screen point to world point
   function pos(e) {
     const rect = canvas.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    return {
+      x: (e.clientX - rect.left - view.x) / view.scale,
+      y: (e.clientY - rect.top - view.y) / view.scale,
+    };
   }
 
   function erase(p) {
-    const hit = shapes.filter(s => hitTest(s, p.x, p.y, ctx));
+    const hit = shapes.filter(s => hitTest(s, p.x, p.y, ctx, view.scale));
     if (!hit.length) return;
     commit(shapes.filter(s => !hit.includes(s)));
   }
@@ -336,8 +438,12 @@ export function initWhiteboard(root) {
   // ---------- Inline text editor: type straight onto the board ----------
   function positionEditor() {
     if (!editor) return;
-    editor.el.style.left = `${canvas.offsetLeft + editor.p.x}px`;
-    editor.el.style.top = `${canvas.offsetTop + editor.p.y}px`;
+    const left = editor.p.x * view.scale + view.x;
+    const top = editor.p.y * view.scale + view.y;
+    editor.el.style.left = `${canvas.offsetLeft + left}px`;
+    editor.el.style.top = `${canvas.offsetTop + top}px`;
+    editor.el.style.fontSize = `${editor.size * view.scale}px`;
+    autosize();
   }
 
   function autosize() {
@@ -345,7 +451,7 @@ export function initWhiteboard(root) {
     const lines = ta.value.split('\n');
     ta.rows = lines.length;
     const longest = Math.max(...lines.map(l => l.length));
-    ta.style.width = `${Math.max(60, longest * size * 0.62 + 16)}px`;
+    ta.style.width = `${Math.max(60, longest * size * view.scale * 0.62 + 16)}px`;
   }
 
   function closeEditor(keep) {
@@ -368,13 +474,11 @@ export function initWhiteboard(root) {
       spellcheck: 'false',
       'aria-label': 'Text to add to the board',
     });
-    ta.style.fontSize = `${size}px`;
     ta.style.lineHeight = String(LINE_HEIGHT);
     ta.style.color = resolveColor(color);
     wrap.append(ta);
     editor = { el: ta, p, size, color, width };
     positionEditor();
-    autosize();
     ta.addEventListener('input', autosize);
     ta.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
@@ -390,9 +494,22 @@ export function initWhiteboard(root) {
   let pointerId = null;
   let erasing = false;
 
+  toolbar.addEventListener('pointerdown', activate);
   canvas.addEventListener('pointerdown', e => {
+    activate();
     e.preventDefault(); // keep focus where it is, so an open text box commits on its own blur
     if (pointerId !== null) return;
+
+    // Pan: hand tool, Space held, or middle button
+    if (e.button === 1 || tool === 'hand' || spaceDown) {
+      if (editor) closeEditor(true);
+      pointerId = e.pointerId;
+      canvas.setPointerCapture(e.pointerId);
+      panning = { sx: e.clientX, sy: e.clientY, x: view.x, y: view.y };
+      updateCursor();
+      return;
+    }
+
     const p = pos(e);
 
     if (tool === 'text') {
@@ -419,6 +536,10 @@ export function initWhiteboard(root) {
 
   canvas.addEventListener('pointermove', e => {
     if (e.pointerId !== pointerId) return;
+    if (panning) {
+      setView({ scale: view.scale, x: panning.x + e.clientX - panning.sx, y: panning.y + e.clientY - panning.sy });
+      return;
+    }
     const p = pos(e);
     if (erasing) {
       erase(p);
@@ -433,6 +554,11 @@ export function initWhiteboard(root) {
   function endPointer(e) {
     if (e.pointerId !== pointerId) return;
     pointerId = null;
+    if (panning) {
+      panning = null;
+      updateCursor();
+      return;
+    }
     erasing = false;
     if (draft) {
       const finished = draft;
@@ -445,6 +571,26 @@ export function initWhiteboard(root) {
   }
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
+
+  // Scroll pans; Ctrl/⌘ + scroll (and trackpad pinch) zooms around the cursor
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    const scrollScale = e.deltaMode === 1 ? 16 : 1;
+    if (e.ctrlKey || e.metaKey) {
+      const rect = canvas.getBoundingClientRect();
+      // A mouse notch (about 100 units) zooms by roughly 1.2x. Trackpad pinches send small steps.
+      zoomAt(e.clientX - rect.left, e.clientY - rect.top, Math.exp(-e.deltaY * scrollScale * 0.002));
+    } else {
+      setView({ ...view, x: view.x - e.deltaX * scrollScale, y: view.y - e.deltaY * scrollScale });
+    }
+  }, { passive: false });
+
+  function updateCursor() {
+    if (panning) canvas.style.cursor = 'grabbing';
+    else if (tool === 'hand' || spaceDown) canvas.style.cursor = 'grab';
+    else if (tool === 'text') canvas.style.cursor = 'text';
+    else canvas.style.cursor = 'crosshair';
+  }
 
   // ---------- Toolbar ----------
   function button(label, title, onClick, extra = '') {
@@ -463,7 +609,7 @@ export function initWhiteboard(root) {
     } else if (tool === 'text') {
       status.textContent = 'Click the board and type. Press Esc or click away to finish.';
     } else {
-      status.textContent = 'Tip: Ctrl/⌘+Z undoes, Ctrl/⌘+Shift+Z redoes. Your drawing is saved in this browser.';
+      status.textContent = 'Scroll to pan, Ctrl/⌘+scroll to zoom, hold Space to pan. Ctrl/⌘+Z undoes. Saved in this browser.';
     }
   }
 
@@ -504,6 +650,7 @@ export function initWhiteboard(root) {
     iconsBtn.classList.toggle('is-active', !iconPanel.hidden);
     iconsBtn.setAttribute('aria-pressed', String(!iconPanel.hidden));
     updateButtons();
+    updateCursor();
     setStatus();
   }
 
@@ -540,6 +687,13 @@ export function initWhiteboard(root) {
     renderToolbar();
   }, '');
 
+  const zoomOutBtn = button('−', 'Zoom out (Ctrl/⌘ + scroll down)', () => zoomCenter(1 / 1.25), '');
+  zoomBtn = button('100%', 'Reset zoom to 100%', () => zoomCenter(1 / view.scale), 'wb-zoom-label');
+  const zoomInBtn = button('+', 'Zoom in (Ctrl/⌘ + scroll up)', () => zoomCenter(1.25), '');
+  const fitBtn = button('Fit', 'Zoom to fit all of the drawing', () => zoomToFit(), '');
+  zoomRow.append(zoomOutBtn, zoomBtn, zoomInBtn, fitBtn);
+  updateZoomLabel();
+
   const undoBtn = button('↶ Undo', 'Undo (Ctrl/⌘+Z)', () => undo(), '');
   const redoBtn = button('↷ Redo', 'Redo (Ctrl/⌘+Shift+Z)', () => redo(), '');
   const clearBtn = button('Clear', 'Clear the board', () => {
@@ -573,16 +727,26 @@ export function initWhiteboard(root) {
     redraw();
   }
 
+  // Exports the drawing's own bounds, not the visible part of the view
   function exportPng() {
     closeEditor(true);
+    const b = allBounds();
+    if (!b) {
+      window.alert('Draw something first, then export.');
+      return;
+    }
+    const pad = 24;
     const scale = 2;
+    const w = Math.ceil(b.maxX - b.minX + pad * 2);
+    const h = Math.ceil(b.maxY - b.minY + pad * 2);
     const off = document.createElement('canvas');
-    off.width = cssW * scale;
-    off.height = cssH * scale;
+    off.width = w * scale;
+    off.height = h * scale;
     const octx = off.getContext('2d');
     octx.scale(scale, scale);
     octx.fillStyle = isDark() ? '#0a0a0a' : '#ffffff';
-    octx.fillRect(0, 0, cssW, cssH);
+    octx.fillRect(0, 0, w, h);
+    octx.translate(pad - b.minX, pad - b.minY);
     shapes.forEach(s => drawShape(octx, s, () => {}));
     try {
       const link = document.createElement('a');
@@ -595,31 +759,45 @@ export function initWhiteboard(root) {
   }
 
   // ---------- Keyboard ----------
-  document.addEventListener('keydown', e => {
-    if (!root.offsetParent) return;
+  function handleKey(e) {
     if (e.target.matches?.('input, textarea, [contenteditable]')) return;
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === 'z') {
       e.preventDefault();
       if (e.shiftKey) redo();
       else undo();
+    } else if (e.key === ' ' && !mod) {
+      e.preventDefault();
+      if (!spaceDown) {
+        spaceDown = true;
+        updateCursor();
+      }
     } else if (e.key === 'Escape' && pendingIcon) {
       pendingIcon = null;
       tool = 'pen';
       buildIconPanel();
       renderToolbar();
     }
-  });
+  }
 
-  new ResizeObserver(resize).observe(wrap);
-  // Ink colour and grid depend on the theme, so redraw whenever the dark-mode class changes
-  new MutationObserver(() => {
+  function handleKeyUp(e) {
+    if (e.key === ' ' && spaceDown) {
+      spaceDown = false;
+      updateCursor();
+    }
+  }
+
+  function refresh() {
     renderToolbar();
     redraw();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
 
+  const instance = { root, refresh, handleKey, handleKeyUp, redraw };
+  boards.add(instance);
+
+  new ResizeObserver(resize).observe(wrap);
   renderToolbar();
   resize();
 
-  return { redraw };
+  return instance;
 }

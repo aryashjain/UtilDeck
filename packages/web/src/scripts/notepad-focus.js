@@ -1,5 +1,5 @@
 // Focus mode for the notepad: covers the whole screen (browser fullscreen where allowed) and
-// shows only the note and its sketch. Esc, or the browser's own exit, leaves focus mode.
+// shows only the note, with its drawings inline. Esc, or the browser's own exit, leaves focus mode.
 
 const FOCUS_CLASS = 'focus-mode';
 
@@ -7,9 +7,6 @@ export function initFocusMode() {
   const body = document.body;
   const focusBtn = document.getElementById('focusBtn');
   const exitBtn = document.getElementById('focusExit');
-  const sketchToggle = document.getElementById('sketchToggle');
-  const sketchPanel = document.getElementById('sketchPanel');
-  const notepad = document.getElementById('notepad');
 
   function isFocused() {
     return body.classList.contains(FOCUS_CLASS);
@@ -39,27 +36,15 @@ export function initFocusMode() {
     focusBtn.textContent = on ? '🎯 Exit focus' : '🎯 Focus mode';
     if (on) {
       enterFullscreen();
-      sketchPanel.open = true;
-      notepad.focus();
+      document.querySelector('.nb-text')?.focus();
     } else {
       exitFullscreen();
     }
-    syncSketchToggle();
     window.dispatchEvent(new Event('resize'));
-  }
-
-  function syncSketchToggle() {
-    sketchToggle.setAttribute('aria-pressed', String(sketchPanel.open));
-    sketchToggle.textContent = sketchPanel.open ? '🎨 Hide sketch' : '🎨 Show sketch';
   }
 
   focusBtn.addEventListener('click', () => setFocus(!isFocused()));
   exitBtn.addEventListener('click', () => setFocus(false));
-  sketchToggle.addEventListener('click', () => {
-    sketchPanel.open = !sketchPanel.open;
-    syncSketchToggle();
-  });
-  sketchPanel.addEventListener('toggle', syncSketchToggle);
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && isFocused()) setFocus(false);
@@ -69,6 +54,4 @@ export function initFocusMode() {
   document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement && isFocused()) setFocus(false);
   });
-
-  syncSketchToggle();
 }
