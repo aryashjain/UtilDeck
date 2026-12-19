@@ -408,9 +408,8 @@ export function initWhiteboard(root, options = {}) {
   }
 
   function resize() {
-    const rect = wrap.getBoundingClientRect();
-    cssW = Math.max(300, Math.floor(rect.width));
-    cssH = Math.max(300, Math.floor(rect.height));
+    cssW = Math.max(300, wrap.clientWidth);
+    cssH = Math.max(300, wrap.clientHeight);
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.floor(cssW * dpr);
     canvas.height = Math.floor(cssH * dpr);
@@ -487,7 +486,7 @@ export function initWhiteboard(root, options = {}) {
       }
     });
     ta.addEventListener('blur', () => closeEditor(true));
-    requestAnimationFrame(() => ta.focus());
+    requestAnimationFrame(() => ta.focus({ preventScroll: true }));
   }
 
   // ---------- Pointer handling ----------
@@ -574,9 +573,12 @@ export function initWhiteboard(root, options = {}) {
 
   // Scroll pans; Ctrl/⌘ + scroll (and trackpad pinch) zooms around the cursor
   wrap.addEventListener('wheel', e => {
+    const zooming = e.ctrlKey || e.metaKey;
+    // Inline boards inside a note leave plain scrolling to the page, so the note keeps scrolling
+    if (!zooming && options.compact) return;
     e.preventDefault();
     const scrollScale = e.deltaMode === 1 ? 16 : 1;
-    if (e.ctrlKey || e.metaKey) {
+    if (zooming) {
       const rect = canvas.getBoundingClientRect();
       // A mouse notch (about 100 units) zooms by roughly 1.2x. Trackpad pinches send small steps.
       zoomAt(e.clientX - rect.left, e.clientY - rect.top, Math.exp(-e.deltaY * scrollScale * 0.002));
@@ -609,7 +611,9 @@ export function initWhiteboard(root, options = {}) {
     } else if (tool === 'text') {
       status.textContent = 'Click the board and type. Press Esc or click away to finish.';
     } else {
-      status.textContent = 'Scroll to pan, Ctrl/⌘+scroll to zoom, hold Space to pan. Ctrl/⌘+Z undoes. Saved in this browser.';
+      status.textContent = options.compact
+        ? 'Ctrl/⌘+scroll zooms. Hold Space and drag to pan.'
+        : 'Scroll to pan, Ctrl/⌘+scroll to zoom, hold Space to pan. Ctrl/⌘+Z undoes. Saved in this browser.';
     }
   }
 
@@ -696,8 +700,8 @@ export function initWhiteboard(root, options = {}) {
 
   const undoBtn = button('↶ Undo', 'Undo (Ctrl/⌘+Z)', () => undo(), '');
   const redoBtn = button('↷ Redo', 'Redo (Ctrl/⌘+Shift+Z)', () => redo(), '');
-  const clearBtn = button('Clear', 'Clear the board', () => {
-    if (shapes.length && window.confirm('Clear the whole drawing?')) commit([]);
+  const clearBtn = button('Clear drawing', 'Clear this drawing board only', () => {
+    if (shapes.length && window.confirm('Clear this drawing board? Its shapes, text and icons will be removed. Your note text is not affected.')) commit([]);
   }, '');
   const exportBtn = button('Export PNG', 'Download as PNG', () => exportPng(), '');
   actionRow.append(iconsBtn, undoBtn, redoBtn, clearBtn, exportBtn);

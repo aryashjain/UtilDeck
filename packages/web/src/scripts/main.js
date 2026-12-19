@@ -54,7 +54,7 @@ function updateStats() {
 
 // Clear notepad
 clearBtn.addEventListener('click', () => {
-  if (!notepad.isEmpty && confirm('Are you sure? This will clear all content, including drawings.')) {
+  if (!notepad.isEmpty && confirm('Clear the whole note? All text and all drawings will be removed.')) {
     notepad.value = '';
     updateStats();
   }
