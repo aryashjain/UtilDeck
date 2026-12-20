@@ -2198,3 +2198,51 @@ html.dark-mode .theme-toggle::before {
   display: block;
   height: auto;
 }
+
+/* JSON formatter: Parse & fix */
+.json-fix-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.json-fix {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+  background: var(--bg-secondary);
+  font-size: 0.92rem;
+}
+
+.json-fix h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.json-fix p {
+  margin: 0.3rem 0;
+}
+
+.json-fix ul {
+  margin: 0.2rem 0 0.4rem 1.2rem;
+  padding: 0;
+}
+
+.json-fix-where {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.6rem;
+  overflow-x: auto;
+  border-radius: 0.4rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  white-space: pre;
+}
+
+.json-fix-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}

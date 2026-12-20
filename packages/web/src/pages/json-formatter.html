@@ -64,6 +64,10 @@
           <div class="split-input-pair">
             <label for="input">JSON Input</label>
             <textarea id="input" placeholder='{"paste": "your JSON here"}' spellcheck="false"></textarea>
+            <div class="json-fix-actions">
+              <button id="fixBtn" type="button" class="btn btn-secondary">🔧 Parse &amp; fix</button>
+            </div>
+            <section id="fixPanel" class="json-fix" aria-live="polite" aria-label="Parse and fix suggestions" hidden></section>
           </div>
         </div>
 
@@ -124,6 +128,7 @@
     import { initTheme, copyText } from '../scripts/utils.js';
     import { initNav } from '../scripts/nav.js';
     import { parseJsonText } from '../scripts/json-compare.js';
+    import { suggestFix } from '../scripts/json-fix.js';
 
     initNav();
 
@@ -184,7 +189,10 @@
       });
     });
 
-    input.addEventListener('input', update);
+    input.addEventListener('input', () => {
+      fixPanel.hidden = true;
+      update();
+    });
     indent.addEventListener('change', update);
 
     useResultBtn.addEventListener('click', () => {
@@ -193,6 +201,91 @@
     });
 
     copyBtn.addEventListener('click', () => copyText(output.value, copyBtn));
+
+    // ---------- Parse & fix: explain the parser error and suggest repairs ----------
+    const fixBtn = document.getElementById('fixBtn');
+    const fixPanel = document.getElementById('fixPanel');
+
+    function applyFix(text) {
+      input.value = text;
+      fixPanel.hidden = true;
+      update();
+    }
+
+    function fixButton(label, onClick, primary = false) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = primary ? 'btn btn-primary' : 'btn btn-secondary';
+      b.textContent = label;
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    function showFixPanel(result) {
+      const nodes = [];
+      const heading = document.createElement('h3');
+      heading.textContent = 'Parse result';
+      nodes.push(heading);
+
+      if (result.alreadyValid) {
+        const p = document.createElement('p');
+        p.textContent = '✓ This is already valid JSON. Nothing needs fixing.';
+        nodes.push(p);
+      } else {
+        const p = document.createElement('p');
+        p.textContent = `Parser error: ${result.error}`;
+        nodes.push(p);
+        if (result.details) {
+          const where = document.createElement('pre');
+          where.className = 'json-fix-where';
+          where.textContent = `Line ${result.details.line}, column ${result.details.column}\n${result.details.snippet}\n${' '.repeat(Math.max(0, result.details.column - 1))}^`;
+          nodes.push(where);
+        }
+
+        if (result.changes.length) {
+          const title = document.createElement('p');
+          title.textContent = 'Suggested fixes:';
+          const list = document.createElement('ul');
+          result.changes.forEach(c => {
+            const li = document.createElement('li');
+            li.textContent = c.count > 1 ? `${c.text} (${c.count} times)` : c.text;
+            list.append(li);
+          });
+          nodes.push(title, list);
+        } else {
+          const p2 = document.createElement('p');
+          p2.textContent = 'No automatic fix found for this text.';
+          nodes.push(p2);
+        }
+
+        const verdict = document.createElement('p');
+        if (result.valid) {
+          verdict.textContent = '✓ With these fixes the JSON is valid.';
+        } else {
+          verdict.textContent = `Still not valid after the fixes: ${result.remainingError}. Fix that part by hand, then parse again.`;
+        }
+        nodes.push(verdict);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'json-fix-buttons';
+      if (!result.alreadyValid && result.changes.length) {
+        actions.append(fixButton(result.valid ? 'Apply fix' : 'Apply partial fix', () => applyFix(result.fixed), result.valid));
+      }
+      actions.append(fixButton('Dismiss', () => { fixPanel.hidden = true; }));
+      nodes.push(actions);
+
+      fixPanel.replaceChildren(...nodes);
+      fixPanel.hidden = false;
+    }
+
+    fixBtn.addEventListener('click', () => {
+      if (!input.value.trim()) {
+        setStatus('Paste some JSON first, then press Parse & fix.', 'error');
+        return;
+      }
+      showFixPanel(suggestFix(input.value));
+    });
   </script>
 </body>
 </html>
