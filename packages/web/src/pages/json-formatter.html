@@ -123,6 +123,7 @@
   <script type="module">
     import { initTheme, copyText } from '../scripts/utils.js';
     import { initNav } from '../scripts/nav.js';
+    import { parseJsonText } from '../scripts/json-compare.js';
 
     initNav();
 
@@ -156,14 +157,13 @@
         return;
       }
 
-      let parsed;
-      try {
-        parsed = JSON.parse(text);
-      } catch (err) {
+      const result = parseJsonText(text);
+      if (result.error !== undefined) {
         output.value = '';
-        setStatus(`Invalid JSON: ${err.message}`, 'error');
+        setStatus(`Invalid JSON: ${result.message}`, 'error');
         return;
       }
+      const parsed = result.value;
 
       const space = indent.value === 'tab' ? '\t' : Number(indent.value);
       output.value = mode === 'minify'

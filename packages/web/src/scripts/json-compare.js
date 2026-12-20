@@ -70,9 +70,15 @@ export function lineDiff(a, b) {
   return ops;
 }
 
-// Points at the likely cause of an invalid JSON text: a colon with no value after it (the most common slip).
+// Characters that look like spaces or quotes but are not valid JSON. Found outside strings they break parsing.
+const INVISIBLE = /[\u00A0\u200B-\u200D\u2060\uFEFF]/;
+const SMART_QUOTE = /[\u201C\u201D\u2018\u2019]/;
+
+// Points at the likely cause of an invalid JSON text: a colon with no value after it. Only offered when the
+// parser reports a closing brace or bracket where a value should be, so unrelated errors get no misleading hint.
 // Returns { line, snippet, hint } or null when nothing obvious is found.
-export function locateError(text) {
+export function locateError(text, message = '') {
+  if (!/Unexpected token '[}\]]'/.test(message)) return null;
   const match = /:\s*(?=[,}\]])/.exec(text);
   if (!match) return null;
   const line = text.slice(0, match.index).split('\n').length;
@@ -80,19 +86,32 @@ export function locateError(text) {
   return { line, snippet, hint: 'A value is missing after this colon.' };
 }
 
+// Parses JSON text. A leading byte-order mark is ignored: files and some copy-paste sources add one.
+// Returns { value } or { error, message, line?, snippet?, hint? }. 'error' is the parser's own message;
+// 'message' adds a plain explanation when an invisible or smart-quote character is the likely cause.
+export function parseJsonText(text) {
+  const clean = text.replace(/^\uFEFF/, '');
+  try {
+    return { value: JSON.parse(clean) };
+  } catch (err) {
+    let message = err.message;
+    const bad = INVISIBLE.exec(clean);
+    if (bad) {
+      const code = bad[0].charCodeAt(0).toString(16).toUpperCase().padStart(4, '0');
+      message += ` (the text contains an invisible character U+${code}; remove it if it is not inside a string)`;
+    } else if (SMART_QUOTE.test(clean)) {
+      message += ' (the text contains curly quotes; JSON needs straight double quotes)';
+    }
+    return { error: err.message, message, ...(locateError(clean, err.message) || {}) };
+  }
+}
+
 // Parses both texts. Returns { left, right } values, or { error, side, line, snippet, hint } if either is not valid JSON.
 export function parsePair(leftText, rightText) {
-  const parse = (text, side) => {
-    try {
-      return { value: JSON.parse(text) };
-    } catch (err) {
-      return { error: err.message, side, ...(locateError(text) || {}) };
-    }
-  };
-  const l = parse(leftText, 'left');
-  if (l.error) return l;
-  const r = parse(rightText, 'right');
-  if (r.error) return r;
+  const l = parseJsonText(leftText);
+  if (l.error !== undefined) return { ...l, side: 'left', error: l.message };
+  const r = parseJsonText(rightText);
+  if (r.error !== undefined) return { ...r, side: 'right', error: r.message };
   return { left: l.value, right: r.value };
 }
 
