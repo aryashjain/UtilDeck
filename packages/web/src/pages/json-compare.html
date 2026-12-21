@@ -150,8 +150,13 @@
     const escapeHtml = text => text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
     function compare() {
-      if (!left.value.trim() && !right.value.trim()) {
-        status.textContent = 'Paste two JSON documents to compare.';
+      // An empty box is not an error: ask for the missing document instead
+      if (!left.value.trim() || !right.value.trim()) {
+        status.textContent = !left.value.trim() && !right.value.trim()
+          ? 'Paste two JSON documents to compare.'
+          : !left.value.trim()
+            ? 'Paste the original JSON on the left to compare.'
+            : 'Paste the changed JSON on the right to compare.';
         status.classList.remove('error');
         differences.hidden = true;
         lineSection.hidden = true;
