@@ -52,8 +52,16 @@ export function suggestFix(input) {
   }
 
   const counts = {};
-  const bump = key => {
+  const examples = {};
+  // Records each repair and, for the first few of each kind, where it happened and the text involved
+  const bump = (key, index, token) => {
     counts[key] = (counts[key] || 0) + 1;
+    const list = (examples[key] ||= []);
+    if (list.length < 4) {
+      const line = text.slice(0, Math.max(0, index)).split('\n').length;
+      const shown = String(token ?? '').replace(/\s+/g, ' ').trim().slice(0, 30);
+      list.push({ line, token: shown || '(end of text)' });
+    }
   };
   const text = input;
   const out = [];
@@ -118,7 +126,7 @@ export function suggestFix(input) {
       }
       if (c === '\n' || c === '\r') {
         body += '\\n';
-        bump('newline');
+        bump('newline', k, 'line break');
       } else if (c === '"' && isSingle) {
         body += '\\"';
       } else {
@@ -126,9 +134,9 @@ export function suggestFix(input) {
       }
       k++;
     }
-    if (!closed) bump('unclosedString');
-    if (isSingle) bump('single');
-    else if (opener !== '"') bump('curly');
+    if (!closed) bump('unclosedString', i, text.slice(i, i + 30));
+    if (isSingle) bump('single', i, text.slice(i, k));
+    else if (opener !== '"') bump('curly', i, text.slice(i, k));
     return { json: `"${body}"`, end: k };
   }
 
@@ -137,12 +145,12 @@ export function suggestFix(input) {
     let c = text[i];
 
     if (i === 0 && c === '﻿') {
-      bump('bom');
+      bump('bom', i, '\uFEFF');
       i++;
       continue;
     }
     if (INVISIBLE.test(c)) {
-      bump('invisible');
+      bump('invisible', i, c);
       emit(' ');
       i++;
       continue;
@@ -153,12 +161,12 @@ export function suggestFix(input) {
       continue;
     }
     if (c === '/' && text[i + 1] === '/') {
-      bump('comment');
+      bump('comment', i, text.slice(i, i + 30));
       while (i < text.length && text[i] !== '\n') i++;
       continue;
     }
     if (c === '/' && text[i + 1] === '*') {
-      bump('comment');
+      bump('comment', i, text.slice(i, i + 30));
       const close = text.indexOf('*/', i + 2);
       i = close === -1 ? text.length : close + 2;
       continue;
@@ -169,7 +177,7 @@ export function suggestFix(input) {
       // A string followed by a colon is a key; a string as a value may need a comma before it
       if (needsComma() && lastChar() !== ':') {
         emit(',');
-        bump('missingComma');
+        bump('missingComma', i, text.slice(i, i + 30));
       }
       emit(json);
       i = end;
@@ -179,7 +187,7 @@ export function suggestFix(input) {
     if (c === '{' || c === '[') {
       if (needsComma()) {
         emit(',');
-        bump('missingComma');
+        bump('missingComma', i, text.slice(i, i + 30));
       }
       stack.push(c);
       emit(c);
@@ -188,16 +196,16 @@ export function suggestFix(input) {
     }
 
     if (c === '}' || c === ']') {
-      if (removeTrailingComma()) bump('trailingComma');
+      if (removeTrailingComma()) bump('trailingComma', i, text[i] ?? '');
       const opener = stack[stack.length - 1];
       const wanted = c === '}' ? '{' : '[';
       if (!opener) {
-        bump('extraClose');
+        bump('extraClose', i, c);
       } else if (opener === wanted) {
         stack.pop();
         emit(c);
       } else {
-        bump('mismatched');
+        bump('mismatched', i, c);
         stack.pop();
         emit(opener === '{' ? '}' : ']');
       }
@@ -208,7 +216,7 @@ export function suggestFix(input) {
     if (c === ',') {
       const prev = lastChar();
       if (prev === '' || prev === ',' || prev === '{' || prev === '[' || prev === ':') {
-        bump('extraComma');
+        bump('extraComma', i, ',');
       } else {
         emit(',');
       }
@@ -228,7 +236,7 @@ export function suggestFix(input) {
       while (k < text.length && /[-+.\deE]/.test(text[k])) k++;
       if (needsComma()) {
         emit(',');
-        bump('missingComma');
+        bump('missingComma', i, text.slice(i, i + 30));
       }
       emit(text.slice(i, k));
       i = k;
@@ -243,18 +251,18 @@ export function suggestFix(input) {
       if (nextSignificant(k) === ':' && !(word in WORD_VALUES) && !['true', 'false', 'null'].includes(word)) {
         if (needsComma()) {
           emit(',');
-          bump('missingComma');
+          bump('missingComma', i, text.slice(i, i + 30));
         }
         emit(`"${word}"`);
-        bump('unquotedKey');
+        bump('unquotedKey', i, word);
       } else {
         if (needsComma()) {
           emit(',');
-          bump('missingComma');
+          bump('missingComma', i, text.slice(i, i + 30));
         }
         if (word in WORD_VALUES) {
           emit(WORD_VALUES[word]);
-          bump('word');
+          bump('word', i, word);
         } else {
           emit(word);
         }
@@ -269,16 +277,16 @@ export function suggestFix(input) {
   }
 
   // Close an unfinished string is handled in readString. Now close brackets that were left open.
-  if (removeTrailingComma()) bump('trailingComma');
+  if (removeTrailingComma()) bump('trailingComma', i, text[i] ?? '');
   while (stack.length) {
     const opener = stack.pop();
-    bump('missingClose');
+    bump('missingClose', text.length, '');
     emit(opener === '{' ? '}' : ']');
   }
 
   const fixed = out.join('');
   const check = tryParse(fixed);
-  const changes = Object.keys(counts).map(key => ({ key, text: MESSAGES[key], count: counts[key] }));
+  const changes = Object.keys(counts).map(key => ({ key, text: MESSAGES[key], count: counts[key], examples: examples[key] }));
 
   return {
     valid: check.valid,

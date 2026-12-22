@@ -2246,3 +2246,25 @@ html.dark-mode .theme-toggle::before {
   gap: 0.5rem;
   margin-top: 0.6rem;
 }
+
+.json-fix-wide {
+  margin: 1.25rem 0 0;
+  max-width: none;
+}
+
+.json-fix-examples {
+  margin: 0.2rem 0 0.3rem 1rem;
+  list-style: disc;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.json-fix-examples code {
+  word-break: break-all;
+}
+
+@media (max-width: 640px) {
+  .json-fix-buttons .btn {
+    flex: 1 1 auto;
+  }
+}

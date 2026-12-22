@@ -67,7 +67,6 @@
             <div class="json-fix-actions">
               <button id="fixBtn" type="button" class="btn btn-secondary">🔧 Parse &amp; fix</button>
             </div>
-            <section id="fixPanel" class="json-fix" aria-live="polite" aria-label="Parse and fix suggestions" hidden></section>
           </div>
         </div>
 
@@ -99,6 +98,7 @@
           <textarea id="output" class="json-output" placeholder="Formatted JSON will appear here..." readonly spellcheck="false"></textarea>
         </div>
       </div>
+      <section id="fixPanel" class="json-fix json-fix-wide" aria-live="polite" aria-label="Parse and fix suggestions" hidden></section>
     </section>
     <section class="seo-guide" aria-labelledby="guide-json-formatter">
       <h2 id="guide-json-formatter">How to use JSON Formatter</h2>
@@ -249,6 +249,18 @@
           result.changes.forEach(c => {
             const li = document.createElement('li');
             li.textContent = c.count > 1 ? `${c.text} (${c.count} times)` : c.text;
+            if (c.examples?.length) {
+              const where = document.createElement('ul');
+              where.className = 'json-fix-examples';
+              c.examples.forEach(ex => {
+                const item = document.createElement('li');
+                const code = document.createElement('code');
+                code.textContent = ex.token;
+                item.append(`Line ${ex.line}: `, code);
+                where.append(item);
+              });
+              li.append(where);
+            }
             list.append(li);
           });
           nodes.push(title, list);
@@ -284,7 +296,14 @@
         setStatus('Paste some JSON first, then press Parse & fix.', 'error');
         return;
       }
-      showFixPanel(suggestFix(input.value));
+      const result = suggestFix(input.value);
+      showFixPanel(result);
+      if (result.details && !result.alreadyValid) {
+        // Select the spot the parser reported, so it is visible in the text box
+        input.focus({ preventScroll: true });
+        input.setSelectionRange(result.details.position, result.details.position + 1);
+      }
+      fixPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
   </script>
 </body>
