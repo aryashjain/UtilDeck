@@ -20,27 +20,14 @@ const SECTIONS = [
   })),
 ];
 
-// The hero deck: one card image per tool, in registry order.
-// Each image is named after its page, e.g. pages/word-counter.html -> assets/cards/word-counter.png.
-// A tool with textCard: true gets a text card with its own name.
-const cardImage = tool => `assets/cards/${tool.card ? `${tool.card}.png` : tool.path.split('/').pop().replace('.html', '.png')}`;
-
+// The hero deck: one card per tool, in registry order. Cards use the tool's icon, not artwork images,
+// so the page loads no card pictures. Each card shows the tool's icon and name.
 deckEl.innerHTML = ALL_TOOLS
-  .map(tool => {
-    // Tools without their own artwork use the shared text card template, so every card has the same shape
-    if (tool.textCard) {
-      return `
+  .map(tool => `
     <a class="deck-card deck-card-text" href="${tool.path}" title="${tool.description}">
       <span class="deck-medallion deck-medallion-text"><span class="deck-icon" aria-hidden="true">${tool.icon}</span></span>
       <span class="deck-card-label">${tool.name}</span>
-    </a>`;
-    }
-    return `
-    <a class="deck-card" href="${tool.path}" title="${tool.description}">
-      <img src="${cardImage(tool)}" alt="${tool.name} card" width="338" height="471" loading="lazy" draggable="false" onerror="this.parentElement.classList.add('deck-card-text')">
-      <span class="deck-card-label">${tool.name}</span>
-    </a>`;
-  })
+    </a>`)
   .join('');
 
 const escapeText = text => text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
